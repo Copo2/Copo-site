@@ -1,0 +1,26 @@
+# Récupère les actualités et les dépose sur la branche "actus", lue par le site.
+name: Actus
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: actus
+jobs:
+  actus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir sortie && python3 outils/journal.py sortie/journal.json
+      - name: Publier
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd sortie
+          git init -q -b actus
+          git add journal.json
+          git -c user.name=actus -c user.email=actus@users.noreply.github.com commit -qm "Actus"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" actus

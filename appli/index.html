@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="!">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>!</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif;background:#fff;color:#0b0b0b;overflow-x:clip}
+header{background:#0b0b0b;color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 18px}
+header div,main{max-width:680px;margin:auto}
+header div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:28px;line-height:1.1;margin:0}
+header a{color:inherit;padding:10px 0}
+#mode{margin-top:14px;gap:0;background:#ffffff24;border-radius:12px;padding:4px}#mode button{flex:1;background:none;color:#fff}#mode button[aria-pressed=true]{background:#fff;color:#0b0b0b}
+#mode[hidden]{display:none}#until{max-width:680px;margin:8px auto 0;font-size:14px}
+main{padding:20px 20px calc(110px + env(safe-area-inset-bottom))}
+h2{font-size:20px;margin:26px 0 10px}
+nav[hidden]{display:none!important}
+nav{position:fixed;inset:auto 0 0;display:flex;background:#fff;border-top:1px solid #d9d9d9;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1 1 auto;min-height:60px;border-radius:0;background:none;padding:6px 1px;font-size:14px}
+.new b::before{content:""}.n{padding:14px 0;border-bottom:1px solid #d9d9d9}.n b{display:block}.n .row{margin-top:8px}.n.off{opacity:.55}
+nav button[aria-current]{color:#0b0b0b;box-shadow:inset 0 3px #0b0b0b}
+button{min-height:44px;border:0;border-radius:12px;padding:10px 16px;background:#ececec;color:#0b0b0b;font-family:inherit;font-size:16px;font-weight:600;line-height:1.3;cursor:pointer}
+.go{background:#0b0b0b;color:#fff}.del{background:none;color:#a01f36}
+:focus-visible{outline:3px solid #0b0b0b;outline-offset:2px}
+.card{background:#fff;border:1px solid #d9d9d9;border-radius:16px;padding:16px;margin-bottom:12px}
+.thread{display:block;width:100%;text-align:left;font-weight:400}
+.thread.new{border-left:6px solid #0b0b0b}
+.thread span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{display:block;font-weight:600;margin-bottom:12px}
+input:not([type=checkbox],[type=radio]),textarea,select{display:block;width:100%;margin-top:4px;padding:11px;border:1.5px solid #8f8f8f;border-radius:10px;background:#fff;color:inherit;font-family:inherit;font-size:16px;line-height:1.4}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;accent-color:#0b0b0b;flex:none;margin:0}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;margin:0 auto 0 0}
+.ans{display:flex;gap:10px;align-items:center;margin-bottom:8px}.ans input:not([type=radio]){margin:0}
+.msg{max-width:85%;width:fit-content;padding:10px 14px;border-radius:16px;background:#ececec;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{margin-left:auto;background:#0b0b0b;color:#fff}
+small{font-size:14px;color:#555}
+.err{color:#a01f36}
+</style>
+</head>
+<body>
+<header><div><h1 id="title"></h1><a href="../" target="_blank">Voir le site</a></div><div id="mode" role="group" aria-label="Mode du site" hidden><button data-mode="pro">Pro</button><button data-mode="soiree">Soirée</button></div><p id="until" hidden></p></header>
+<main id="app"></main>
+<nav id="nav" aria-label="Sections"></nav>
+<script src="../store.js"></script>
+<script src="../tableaux.js"></script>
+<script>
+{
+const app = document.getElementById('app'), nav = document.getElementById('nav');
+const tabs = {messages:'Messages', news:'News', boutons:'Boutons', quiz:'Quiz', page:'Réglages'};
+const types = {link:'Ouvrir un lien', message:'M’écrire', contact:'Enregistrer mon contact', quiz:'Lancer un quiz'};
+let tab = 'messages', open = null, archives = false, D = null, S = null, refreshing = null;
+try { S = JSON.parse(localStorage.getItem('copo-session')); } catch {}
+const setSession = s => { S = s && {access_token:s.access_token, refresh_token:s.refresh_token, expires_at:s.expires_at}; S ? localStorage.setItem('copo-session', JSON.stringify(S)) : localStorage.removeItem('copo-session'); };
+const auth = (grant, body) => api('/auth/v1/token?grant_type=' + grant, {method:'POST', body});
+async function token() {
+  if (S.expires_at * 1000 - Date.now() < 60000) {
+    refreshing ??= auth('refresh_token', {refresh_token:S.refresh_token}).then(setSession).finally(() => refreshing = null);
+    await refreshing;
+  }
+  return S.access_token;
+}
+const db = async (path, o = {}) => api('/rest/v1/' + path, {...o, token:await token()});
+const fail = e => {
+  if (e.status === 401 || e.status === 403 || (e.status === 400 && /refresh/i.test(e.message))) { setSession(null); D = null; login('Ta session a expiré. Reconnecte-toi.'); }
+  else { let p = document.getElementById('fail'); if (!p) { p = document.createElement('p'); p.id = 'fail'; p.className = 'err'; p.setAttribute('role', 'alert'); app.prepend(p); } p.textContent = 'Pas enregistré ou pas à jour : vérifie ta connexion et réessaie.'; }
+};
+async function fetchInbox() {
+  const [threads, results, stats] = await Promise.all([db('threads?select=*,msgs:messages(me,text,at)&msgs.order=at'), db('results?select=*&order=at.desc&limit=200'), db('stats?select=visits')]);
+  if (!stats.length) throw new Error('not-owner');
+  return {threads:threads.filter(t => t.msgs.length), results, visits:stats[0].visits};
+}
+let writes = Promise.resolve(), N = null;
+async function loadNews() { const n = await getNews(); if (n) { N = n; if (tab === 'news' && !app.contains(document.activeElement)) draw(); } }
+// Réglages du site : modifie la copie locale puis l'enregistre, une écriture après l'autre
+function save(change) {
+  change(D); const data = structuredClone(Object.fromEntries(['page','buttons','quizzes','nightUntil','pin','hidden','posts','art'].map(k => [k, D[k]])));
+  writes = writes.then(() => db('config?id=eq.1', {method:'PATCH', body:{data}, prefer:'return=representation'})).then(r => { if (!r?.length) throw new Error('refusé'); }).catch(fail);
+  return D;
+}
+const patchThread = (id, body) => { Object.assign(D.threads.find(t => t.id === id), body); db('threads?id=eq.' + id, {method:'PATCH', body}).catch(fail); };
+function login(note = '') {
+  document.getElementById('title').textContent = 'Connexion'; nav.hidden = true; document.getElementById('mode').hidden = document.getElementById('until').hidden = true;
+  app.innerHTML = `<form id="login"><label>Email<input id="email" type="email" required autocomplete="username"></label><label>Mot de passe<input id="pass" type="password" required autocomplete="current-password"></label><p class="err" id="note" role="alert">${esc(note)}</p><button class="go">Me connecter</button></form>`;
+}
+const act = (name, id, label, cls = '', more = '') => `<button class="${cls}" data-act="${name}" data-id="${esc(id)}" ${more}>${label}</button>`;
+const f = (label, path, value, more = '') => `<label>${label}<input data-set="${path}" value="${esc(value)}" ${more}></label>`;
+
+function messages(d) {
+  const t = d.threads.find(t => t.id === open);
+  if (t) return act('close', '', '← Tous les messages') + `<h2>${esc(t.name)}</h2>${t.contact ? `<p>Contact : ${esc(t.contact)}</p>` : ''}
+    ${t.msgs.map(m => `<div class="msg ${m.me ? 'me' : ''}">${esc(m.text)}</div>`).join('')}
+    <form id="reply"><label>Ta réponse<textarea id="r" required maxlength="2000"></textarea></label><button class="go">Répondre</button></form>
+    <div class="row" style="margin-top:20px">${act('archive', t.id, t.archived ? 'Remettre dans la boîte' : 'Archiver')}${act('delthread', t.id, 'Supprimer', 'del')}</div>`;
+  const list = d.threads.filter(t => !!t.archived === archives).sort((a, b) => b.msgs.at(-1).at - a.msgs.at(-1).at);
+  return `<div class="row"><small style="margin-right:auto">${d.visits} visite${d.visits > 1 ? 's' : ''} du site</small>${act('archives', '', archives ? 'Voir la boîte' : 'Voir les archives')}</div><br>` +
+    (list.map(t => `<button class="card thread ${t.unread ? 'new' : ''}" data-act="open" data-id="${esc(t.id)}"><span><b>${esc(t.name)}</b>${t.unread ? ' (nouveau)' : ''}</span><span>${esc(t.msgs.at(-1).text)}</span><small>${when(t.msgs.at(-1).at)}</small></button>`).join('') || `<p>${archives ? 'Aucune conversation archivée.' : 'Aucun message pour l’instant.'}</p>`);
+}
+function quizzes(d) {
+  const i = d.quizzes.findIndex(q => q.id === open), q = d.quizzes[i];
+  if (q) return act('close', '', '← Tous les quiz') + `<br><br>` + f('Titre du quiz', `quizzes.${i}.title`, q.title, 'maxlength="80"') +
+    q.questions.map((c, n) => `<div class="card">${f('Question ' + (n + 1), `quizzes.${i}.questions.${n}.q`, c.q, 'maxlength="200"')}<small>Coche la bonne réponse</small>
+    ${c.a.map((a, k) => `<div class="ans"><input type="radio" name="ok${n}" aria-label="Bonne réponse : ${k + 1}" data-ok="${i}.${n}.${k}" ${c.ok === k ? 'checked' : ''}><input aria-label="Réponse ${k + 1}" data-set="quizzes.${i}.questions.${n}.a.${k}" value="${esc(a)}" maxlength="120"></div>`).join('')}
+    ${act('delq', n, 'Supprimer la question', 'del')}</div>`).join('') +
+    `<div class="row">${act('addq', q.id, 'Ajouter une question', 'go')}${act('delquiz', q.id, 'Supprimer le quiz', 'del')}</div>`;
+  return d.quizzes.map(q => { const on = d.buttons.some(b => b.type === 'quiz' && b.quizId === q.id && b.on);
+    return `<div class="card"><b>${esc(q.title)}</b><p><small>${q.questions.length} question${q.questions.length > 1 ? 's' : ''}, ${on ? 'visible sur le site' : 'pas affiché sur le site'}</small></p><div class="row">${act('open', q.id, 'Modifier')}${on ? '' : act('publish', q.id, 'Afficher sur le site', 'go')}</div></div>`; }).join('') +
+    act('addquiz', '', 'Créer un quiz', 'go') + `<h2>Scores reçus</h2>` +
+    (d.results.map(r => `<div class="card"><b>${esc(r.name)} : ${r.score} sur ${r.total}</b><br><small>${esc(r.quiz)}, ${when(r.at)}</small></div>`).join('') || '<p>Personne n’a encore joué.</p>');
+}
+function buttons(d) {
+  return d.buttons.map((b, i) => `<div class="card">${f('Texte du bouton', `buttons.${i}.label`, b.label, 'maxlength="60"')}
+    <label>Action<select data-set="buttons.${i}.type">${Object.entries(types).map(([k, v]) => `<option value="${k}" ${b.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+    ${b.type === 'link' ? f('Adresse du lien', `buttons.${i}.url`, b.url, 'placeholder="https://…"') + (safeUrl(b.url || '') ? '' : '<p class="err">Bouton masqué : l’adresse doit commencer par https://, mailto: ou tel:</p>') : ''}
+    ${b.type === 'quiz' ? `<label>Quiz<select data-set="buttons.${i}.quizId"><option value="">Choisir…</option>${d.quizzes.map(q => `<option value="${esc(q.id)}" ${q.id === b.quizId ? 'selected' : ''}>${esc(q.title)}</option>`).join('')}</select></label>` : ''}
+    <div class="row"><label class="check"><input type="checkbox" data-on="${i}" ${b.on ? 'checked' : ''}>Visible</label>${act('up', i, '↑', '', `aria-label="Monter" ${i ? '' : 'disabled'}`)}${act('down', i, '↓', '', `aria-label="Descendre" ${i < d.buttons.length - 1 ? '' : 'disabled'}`)}${act('delbtn', i, 'Supprimer', 'del')}</div></div>`).join('') + act('addbtn', '', 'Ajouter un bouton', 'go');
+}
+function news(d) {
+  const L = N ? ['tech','culture'].flatMap(k => N[k].map(x => ({...x, k}))).sort((x, y) => new Date(y.at) - new Date(x.at)) : [], mine = d.posts.map(p => ({link:'post:' + p.id, title:p.title, source:'Toi', at:p.at, id:p.id}));
+  const pin = d.pin, row = x => { const off = d.hidden.includes(x.link), on = pin?.link === x.link; return `<div class="n ${off ? 'off' : ''}"><b>${esc(x.title)}</b><small>${esc(x.source)}, ${when(x.at)}${off ? ', masquée' : ''}</small><div class="row">${on ? act('unpin', '', 'Retirer de la une', 'go') : act('pin', x.link, 'Mettre à la une')}${x.id ? act('delpost', x.id, 'Supprimer', 'del') : act('hide', x.link, off ? 'Réafficher' : 'Masquer', 'del')}</div></div>`; };
+  return (pin ? `<div class="card"><small>À la une du site</small><b style="display:block">${esc(pin.title)}</b><br>${act('unpin', '', 'Retirer de la une')}</div>` : '') +
+    `<form id="post" class="card"><label>Publier ton info<input id="pt" required maxlength="140" placeholder="Titre"></label><label>Texte, si tu veux<textarea id="px" maxlength="600"></textarea></label><label>Lien, si tu veux<input id="pl" type="url" placeholder="https://…"></label><button class="go">Publier sur le site</button></form>` +
+    (mine.length ? '<h2>Tes infos</h2>' + mine.map(row).join('') : '') + `<h2>Le fil automatique</h2>` + (L.length ? L.map(row).join('') : '<p>Les news n’ont pas pu se charger.</p>');
+}
+function page(d) {
+  return f('Nom affiché', 'page.name', d.page.name, 'maxlength="80"') + `<label>Tableau du jour<select data-set="art"><option value="">Automatique, un par jour</option>${ART.map((t, i) => `<option value="${i}" ${String(d.art) === String(i) ? 'selected' : ''}>${esc(t[2])}, ${esc(t[3])}</option>`).join('')}</select></label><label>Mot d’accueil de la messagerie<textarea data-set="page.intro" maxlength="300">${esc(d.page.intro)}</textarea></label><small>Les changements sont enregistrés dès que tu quittes le champ.</small>
+  <h2>Compte</h2>${act('logout', '', 'Me déconnecter', 'del')}`;
+}
+function drawNav(d) {
+  const n = d.threads.filter(t => t.unread && !t.archived).length;
+  nav.innerHTML = Object.entries(tabs).map(([k, v]) => `<button data-tab="${k}" ${k === tab ? 'aria-current="page"' : ''}>${v}${k === 'messages' && n ? ` (${n})` : ''}</button>`).join('');
+}
+function draw() {
+  const d = D; if (!d) return;
+  nav.hidden = false; drawMode();
+  if (tab === 'messages' && d.threads.find(t => t.id === open)?.unread) patchThread(open, {unread:false});
+  const r = document.getElementById('r'), draft = r?.value || '', typing = r && document.activeElement === r;
+  document.getElementById('title').textContent = tabs[tab];
+  app.innerHTML = {messages, news, quiz:quizzes, boutons:buttons, page}[tab](d);
+  const r2 = document.getElementById('r'); if (r2) { r2.value = draft; if (typing) r2.focus(); }
+  drawNav(d);
+}
+// Soirée : jusqu'au prochain 6 h du matin, puis le site repasse seul en pro
+function drawMode() {
+  const on = Date.now() < (D.nightUntil || 0), u = document.getElementById('until');
+  document.getElementById('mode').hidden = false; u.hidden = !on; u.textContent = 'Retour automatique en mode pro à 6 h.';
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.mode === 'soiree') === on));
+}
+document.getElementById('mode').addEventListener('click', e => {
+  const m = e.target.closest('[data-mode]')?.dataset.mode; if (!m || !D) return;
+  const t = new Date(); if (t.getHours() >= 6) t.setDate(t.getDate() + 1); t.setHours(6, 0, 0, 0);
+  save(d => d.nightUntil = m === 'soiree' ? t.getTime() : 0); drawMode();
+});
+const move = (d, i, by) => { const [b] = d.buttons.splice(i, 1); d.buttons.splice(i + by, 0, b); };
+const actions = {
+  open: id => { open = id; }, close: () => { open = null; }, archives: () => { archives = !archives; },
+  archive: id => { patchThread(id, {archived:!D.threads.find(t => t.id === id).archived}); open = null; },
+  delthread: id => { if (confirm('Supprimer définitivement cette conversation ?')) { D.threads = D.threads.filter(t => t.id !== id); db('threads?id=eq.' + id, {method:'DELETE'}).catch(fail); open = null; } },
+  addquiz: () => { const id = uid(); save(d => d.quizzes.push({id, title:'Nouveau quiz', questions:[{q:'Ta question', a:['Réponse 1','Réponse 2','Réponse 3'], ok:0}]})); open = id; },
+  addq: id => save(d => d.quizzes.find(q => q.id === id).questions.push({q:'Ta question', a:['Réponse 1','Réponse 2','Réponse 3'], ok:0})),
+  delq: n => { if (confirm('Supprimer cette question ?')) save(d => d.quizzes.find(q => q.id === open).questions.splice(+n, 1)); },
+  delquiz: id => { if (confirm('Supprimer ce quiz et son bouton ?')) { save(d => { d.quizzes = d.quizzes.filter(q => q.id !== id); d.buttons = d.buttons.filter(b => b.type !== 'quiz' || b.quizId !== id); }); open = null; } },
+  publish: id => save(d => { const b = d.buttons.find(b => b.type === 'quiz' && b.quizId === id); if (b) b.on = true; else d.buttons.push({id:uid(), type:'quiz', label:d.quizzes.find(q => q.id === id).title, quizId:id, on:true}); }),
+  pin: l => { const p = D.posts.find(p => 'post:' + p.id === l), x = p ? {title:p.title, source:'Nils', at:p.at, k:'nils', link:l} : ['tech','culture'].flatMap(k => N[k].map(x => ({...x, k}))).find(x => x.link === l); save(d => { d.pin = x; d.hidden = d.hidden.filter(h => h !== l); }); },
+  unpin: () => save(d => d.pin = null),
+  hide: l => save(d => { d.hidden = d.hidden.includes(l) ? d.hidden.filter(h => h !== l) : [...d.hidden, l].slice(-200); if (d.pin?.link === l) d.pin = null; }),
+  delpost: id => { if (confirm('Supprimer cette info du site ?')) save(d => { d.posts = d.posts.filter(p => p.id !== id); if (d.pin?.link === 'post:' + id) d.pin = null; }); },
+  addbtn: () => save(d => d.buttons.push({id:uid(), type:'link', label:'Nouveau bouton', url:'', on:true})),
+  delbtn: i => { if (confirm('Supprimer ce bouton ?')) save(d => d.buttons.splice(+i, 1)); },
+  up: i => save(d => move(d, +i, -1)), down: i => save(d => move(d, +i, 1)),
+  logout: async () => { const t = S.access_token; await writes; setSession(null); D = null; login(); api('/auth/v1/logout?scope=local', {method:'POST', token:t}).catch(() => {}); }
+};
+app.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) { actions[b.dataset.act](b.dataset.id); draw(); } });
+nav.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; open = null; draw(); scrollTo(0, 0); if (tab === 'news') loadNews(); } });
+app.addEventListener('change', e => {
+  const {set, on, ok} = e.target.dataset;
+  if (set) { save(d => { const p = set.split('.'), k = p.pop(); p.reduce((o, x) => o[x], d)[k] = e.target.value.trim(); }); if (e.target.tagName === 'SELECT' || set.endsWith('.url')) draw(); }
+  if (on) save(d => d.buttons[+on].on = e.target.checked);
+  if (ok) { const [i, n, k] = ok.split('.').map(Number); save(d => d.quizzes[i].questions[n].ok = k); }
+});
+app.addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = e.target.querySelector('button'); if (b.disabled) return; b.disabled = true;
+  if (e.target.id === 'login') {
+    try { setSession(await auth('password', {email:document.getElementById('email').value.trim(), password:document.getElementById('pass').value})); }
+    catch (x) { document.getElementById('note').textContent = x.status ? 'Email ou mot de passe incorrect.' : 'Pas de connexion internet.'; b.disabled = false; return; }
+    return start();
+  }
+  if (e.target.id === 'post') {
+    const v = id => document.getElementById(id).value.trim(), title = v('pt'), link = v('pl'); if (!title) { b.disabled = false; return; }
+    save(d => d.posts.unshift({id:uid(), title, text:v('px'), link:safeUrl(link), at:new Date().toISOString()})); draw(); return;
+  }
+  const r = document.getElementById('r'), text = r.value.trim(), id = open; if (!text) { b.disabled = false; return; }
+  try {
+    await db('messages', {method:'POST', body:{thread_id:id, text}});
+    D.threads.find(t => t.id === id)?.msgs.push({me:true, text, at:new Date().toISOString()}); r.value = ''; draw();
+  } catch (x) { b.disabled = false; fail(x); }
+});
+async function poll() {
+  if (!D || document.hidden) return;
+  drawMode();
+  const n = await fetchInbox(), same = JSON.stringify([n.threads, n.results, n.visits]) === JSON.stringify([D.threads, D.results, D.visits]);
+  if (same || !D) return;
+  Object.assign(D, n);
+  if (tab === 'messages' || (tab === 'quiz' && !open)) draw(); else drawNav(D);
+}
+async function start() {
+  if (!S) return login();
+  app.innerHTML = '<p>Chargement…</p>';
+  try { const [c, inbox] = await Promise.all([db('config?select=data&id=eq.1'), fetchInbox()]); D = {...tidy(c[0].data), ...inbox}; draw(); loadNews(); }
+  catch (e) { if (e.message === 'not-owner') { setSession(null); login('Ce compte n’a pas accès à l’appli.'); } else fail(e); }
+}
+setInterval(() => poll().catch(() => {}), 8000);
+document.addEventListener('visibilitychange', () => poll().catch(() => {}));
+start();
+}
+</script>
+</body>
+</html>
