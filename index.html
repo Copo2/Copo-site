@@ -61,6 +61,10 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;
 .coin{width:min(62vw,290px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--k);font-size:44px;font-weight:700;letter-spacing:-.03em;box-shadow:inset 0 0 0 12px #c98a12}.play .coin{background:radial-gradient(circle at 35% 28%,#ffe9a3,#f3b72e 55%,#d9951a)}.play .sub{margin:0;font-size:19px;color:#c4c4c4;max-width:26em}.play .xl.md{font-size:clamp(30px,8.4vw,60px);line-height:1.12;max-width:17em}.ou{display:grid;gap:12px;width:min(100%,560px)}.play .ou .btn{min-height:84px;border-radius:24px;font-size:20px;text-wrap:balance}.ou i{font-style:normal;font-weight:700;color:#c4c4c4}.coin.spin{animation:sp .22s linear infinite}@keyframes sp{50%{transform:scaleX(.06)}}
 .cards{display:flex;gap:16px}.cards i{width:min(36vw,150px);aspect-ratio:5/7;border-radius:16px;background:#5b5b5b;border:7px solid #fff}.cards .Rouge{background:#e01b2f}.cards .Noir{background:#000}
 @media(min-width:900px){.bloc:has(img){grid-template-columns:1fr 1fr;align-items:center}.games{grid-template-columns:repeat(3,1fr)}.games button{height:300px}.logo svg{height:130px}.wall{grid-template-columns:repeat(4,1fr);gap:40px 20px}.it h3{font-size:20px}.more{width:auto}.art{grid-template-columns:1.5fr 1fr;align-items:end}.recette{grid-template-columns:1fr 1.2fr;align-items:center}.recette>img{height:100%;min-height:460px}.rec{grid-template-columns:1fr 1.5fr}.talk{grid-template-columns:1fr 1fr;gap:5vw}}
+/* bingo */
+.play .btn.or{background:#f3b72e}.play .btn.vide{background:#2b2b2b;color:#fff}.play .btn.vide[aria-pressed=true]{background:#fff;color:var(--k)}
+.bingo{display:grid;gap:18px;justify-items:center;width:min(100%,520px)}.bingo>div{width:100%}.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.case{aspect-ratio:1;border-radius:18px;background:#262626;padding:8px;font-size:clamp(13px,3.7vw,18px);font-weight:600;line-height:1.15;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;display:grid;place-items:center}.case.fait{background:#fff;color:var(--k)}.case.or{background:#f3b72e;color:var(--k)}.fete{animation:fete .5s 2}@keyframes fete{50%{transform:scale(1.05) rotate(1deg)}}
+.bingo ul{list-style:none;margin:0 0 18px;padding:0;text-align:left}.bingo li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #333;overflow-wrap:anywhere}.bingo li.fait span{color:#f3b72e}.bingo li small{display:block;color:#b4b4b4;font-size:14px}.bingo li button{min-height:44px;color:#ff9a9a;font-weight:600}.bingo form{width:100%}
 /* aperçu : ce qui vient de changer */
 .apercu .sl{height:680px}.montre{animation:montre 1s 3;outline:4px solid #f3b72e;outline-offset:-4px}@keyframes montre{50%{outline-color:transparent}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -80,12 +84,12 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;
 <nav class="dock" id="dock" aria-label="Rubriques et contact"></nav>
 <button class="fresh" id="fresh" hidden></button>
 <dialog id="dlg"><button class="btn w s x" id="quit">Fermer</button><div class="play" id="play"></div></dialog>
-<script src="store.js?7"></script>
+<script src="store.js?8"></script>
 <script src="photos.js"></script>
 <script src="tableaux.js"></script>
 <script src="recettes.js"></script>
-<script src="quizz.js?7"></script>
-<script src="soiree.js?7"></script>
+<script src="quizz.js?8"></script>
+<script src="soiree.js?8"></script>
 <script>
 {
 const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -186,13 +190,57 @@ function soiree(n = 0) {
 }
 // Jeux de cartes créés depuis l'appli
 function cartes(j) { const t = el('p', '', j.titre); t.style.cssText = 'margin:0;font-weight:700;font-size:20px'; show(t, el('div', 'xl md', tirer('jeu-' + j.id, j.cartes)), ...(j.regle ? [el('p', 'sub', j.regle)] : []), B('Suivante', 'btn', () => cartes(j))); }
+// Bingo : un pot commun de prédictions, une grille de 9 par personne, coches en direct pour tout le monde
+const lis = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, garde = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let suivi = 0;
+const LIGNES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function champ(max, texte, valeur = '') { const i = el('input'); i.maxLength = max; i.placeholder = texte; i.setAttribute('aria-label', texte); i.value = valeur; return i; }
+function bingo(erreur = '') {
+  clearInterval(suivi); if (typeof erreur !== 'string') erreur = ''; const f = el('form'), i = champ(60, 'Nom de la soirée'), p = el('p', '', erreur), b = el('button', 'btn', 'Créer le bingo'), last = APERCU ? null : lis('copo-bingo', null); p.setAttribute('role', 'alert'); f.append(i, b, p);
+  f.onsubmit = async e => { e.preventDefault(); if (b.disabled) return; if (APERCU) { p.textContent = 'C’est un aperçu : ouvre ton site pour créer un bingo.'; return; } b.disabled = true; try { const id = await rpc('bingo_create', {p_titre:i.value.trim()}); partie(id); } catch { p.textContent = 'Ça n’a pas marché. Réessaie dans un instant.'; b.disabled = false; } };
+  show(el('div', 'xl md', 'Bingo'), el('p', 'sub', 'Chacun écrit ce qui va arriver ce soir. Quand ça arrive, on coche. Le premier qui fait une ligne distribue 5.'), f, ...(last ? [B(`Reprendre « ${last.titre} »`, 'btn vide', () => partie(last.id))] : []));
+}
+async function partie(id) {
+  clearInterval(suivi); show(el('p', 'sub', 'Chargement…')); let d; const lire = () => rpc('bingo_read', {p_bingo:id});
+  try { d = await lire(); } catch { return dlg.open && bingo('Pas de réponse. Vérifie ta connexion et réessaie.'); }
+  if (!dlg.open) return; if (!d) { localStorage.removeItem('copo-bingo'); return bingo('Ce bingo n’existe plus. Tu peux en créer un nouveau.'); }
+  garde('copo-bingo', {id, titre:d.titre}); const cle = 'copo-grille-' + id, lien = location.origin + location.pathname + '?bingo=' + id; let vue = null, gagne = null;
+  const zone = el('div', 'bingo'), info = el('p', 'sub'), corps = el('div'), f = el('form'), t = champ(80, 'Ta prédiction'), n = champ(30, 'Ton prénom', lis('copo-prenom', '')), err = el('p'), choix = el('div', 'opts'), inviter = B('Inviter', 'btn or', async () => {
+    try { if (navigator.share) return await navigator.share({title:d.titre, text:'Ajoute tes prédictions pour ce soir', url:lien}); await navigator.clipboard.writeText(lien); inviter.textContent = 'Lien copié'; setTimeout(() => inviter.textContent = 'Inviter', 2000); } catch (e) { if (e.name !== 'AbortError') { err.textContent = lien; } } });
+  err.setAttribute('role', 'alert'); info.setAttribute('aria-live', 'polite'); t.required = true; f.append(t, n, el('button', 'btn', 'Ajouter'), err);
+  const grille = () => { let g = lis(cle, []).filter(x => d.p.some(p => p.id === x)); return g.length === 9 ? g : null; };
+  const tire = () => { garde(cle, d.p.map(p => p.id).sort(() => Math.random() - .5).slice(0, 9)); vue = 'grille'; gagne = null; dessine(); };
+  const coche = async p => { p.fait = !p.fait; dessine(); try { await rpc('bingo_tick', {p_bingo:id, p_prediction:p.id, p_fait:p.fait}); } catch { p.fait = !p.fait; err.textContent = 'La coche n’est pas passée. Réessaie.'; dessine(); } };
+  function dessine() {
+    const g = grille(); if (vue === 'grille' && !g) vue = null; vue ||= g ? 'grille' : 'liste'; const surGrille = vue === 'grille';
+    choix.replaceChildren(...(g ? [['grille','Ma grille'],['liste',`Prédictions (${d.p.length})`]].map(([k, x]) => { const b = B(x, 'btn vide', () => { vue = k; dessine(); }); b.setAttribute('aria-pressed', k === vue); return b; }) : []));
+    f.hidden = surGrille;
+    if (surGrille) {
+      const c = g.map(x => d.p.find(p => p.id === x)), L = LIGNES.filter(l => l.every(i => c[i].fait)), pleine = c.every(p => p.fait), or = new Set(L.flat()), fini = pleine ? 9 : L.length;
+      info.textContent = pleine ? 'Grille pleine ! Tout le monde boit, sauf toi.' : L.length ? 'BINGO ! Tu distribues 5.' : 'Touche une case quand ça arrive : elle se coche chez tout le monde.'; info.className = L.length ? 'xl md' : 'sub';
+      const box = el('div', 'grille'); box.append(...c.map((p, i) => { const b = B(p.texte, 'case' + (p.fait ? ' fait' : '') + (or.has(i) ? ' or' : ''), () => coche(p)); b.lang = 'fr'; b.setAttribute('aria-pressed', p.fait); return b; }));
+      if (gagne !== null && fini > gagne) box.classList.add('fete'); gagne = fini;
+      corps.replaceChildren(box);
+    } else {
+      info.className = 'sub'; info.textContent = d.p.length < 9 ? `Encore ${9 - d.p.length} prédiction${d.p.length < 8 ? 's' : ''} pour lancer les grilles.` : g ? 'Tu peux encore en ajouter pour les prochaines grilles.' : 'C’est bon, vous pouvez lancer vos grilles !';
+      const moi = lis('copo-mes-predictions', []), ul = el('ul'); ul.append(...d.p.map(p => { const li = el('li', p.fait ? 'fait' : ''), s = el('span', '', p.texte); if (p.auteur) s.append(el('small', '', p.auteur)); li.append(s); if (moi.includes(p.id)) li.append(B('Retirer', '', async () => { try { await rpc('bingo_remove', {p_bingo:id, p_prediction:p.id}); d.p = d.p.filter(x => x !== p); dessine(); } catch { err.textContent = 'Pas retirée. Réessaie.'; } })); return li; }));
+      corps.replaceChildren(ul, ...(d.p.length >= 9 ? [B(g ? 'Tirer une nouvelle grille' : 'Lancer ma grille', 'btn or', tire)] : []));
+    }
+  }
+  f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('button'), x = t.value.trim(); if (!x || b.disabled) return; b.disabled = true; err.textContent = ''; const a = n.value.trim(); garde('copo-prenom', a);
+    try { const k = await rpc('bingo_add', {p_bingo:id, p_texte:x, p_auteur:a}); garde('copo-mes-predictions', [...lis('copo-mes-predictions', []), k].slice(-200)); if (!d.p.some(p => p.id === k)) d.p.push({id:k, texte:x, auteur:a, fait:false}); t.value = ''; dessine(); t.focus(); }
+    catch (z) { err.textContent = /plein/.test(z.message) ? 'Ce bingo a déjà 60 prédictions.' : 'Pas ajoutée. Réessaie dans un instant.'; } b.disabled = false; };
+  zone.append(choix, info, corps, f, inviter); show(el('div', 'xl md', d.titre), zone); dessine();
+  suivi = setInterval(async () => { if (!dlg.open || !zone.isConnected) return clearInterval(suivi); if (document.hidden) return; try { const x = await lire(); if (x && zone.isConnected && JSON.stringify(x) !== JSON.stringify(d)) { d = x; dessine(); } } catch {} }, 3000);
+}
 const HEART = 'M0 9C-14-2-9-13-1-8L0-7 1-8C9-13 14-2 0 9z', SPADE = 'M0-12C5-5 12-1 10 5 8 9 3 8 1.500 5L3 11H-3L-1.500 5C-3 8-8 9-10 5-12-1-5-5 0-12z';
 const cardArt = (x, r, c, p) => `<g transform="translate(${x} 104) rotate(${r})"><rect x="-41" y="-58" width="82" height="116" rx="11" fill="#fff" stroke="#0b0b0b" stroke-width="3"/><g fill="${c}"><path transform="scale(2.300)" d="${p}"/><path transform="translate(-27 -42) scale(.75)" d="${p}"/><path transform="translate(27 42) rotate(180) scale(.75)" d="${p}"/></g></g>`;
 const DESSIN = {
   piece:'<svg viewBox="0 0 210 210" aria-hidden="true"><defs><radialGradient id="or" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#f3b72e"/><stop offset="1" stop-color="#c98a12"/></radialGradient></defs><ellipse cx="116" cy="108" rx="76" ry="78" fill="#9c6608"/><circle cx="106" cy="104" r="78" fill="url(#or)"/><circle cx="106" cy="104" r="63" fill="none" stroke="#b67a0d" stroke-width="4"/><path d="M95 62h22l-4 52H99zM96 122h20v20H96z" fill="#8a5806"/></svg>',
   cartes:`<svg viewBox="0 0 210 210" aria-hidden="true">${cardArt(76, -13, '#0b0b0b', SPADE)}${cardArt(134, 11, '#e01b2f', HEART)}</svg>`,
+  bingo:`<svg viewBox="0 0 210 210" aria-hidden="true">${[0,1,2,3,4,5,6,7,8].map(i => `<rect x="${42 + i % 3 * 46}" y="${36 + (i / 3 | 0) * 46}" width="40" height="40" rx="9" fill="${i % 4 ? '#4a4a4a' : '#f3b72e'}"/>`).join('')}</svg>`,
   question:'<svg viewBox="0 0 210 210" aria-hidden="true"><text x="112" y="180" text-anchor="middle" font-family="Host Grotesk,system-ui,sans-serif" font-weight="700" font-size="220" fill="#fff">?</text></svg>'};
-function party() { const g = [['Pile ou face', coin, 'piece'],['Purple', purple, 'cartes'],['Quizz', () => soiree(), 'question'], ...C.jeux.filter(j => j.cartes.length).map(j => [j.titre, () => cartes(j), 'cartes']), ...C.quizzes.filter(q => q.id !== 'q1' && q.questions.length).map(q => [q.title, () => quiz(structuredClone(q)), 'question'])];
+function party() { const g = [['Pile ou face', coin, 'piece'],['Purple', purple, 'cartes'],['Quizz', () => soiree(), 'question'], ['Bingo', () => bingo(), 'bingo'], ...C.jeux.filter(j => j.cartes.length).map(j => [j.titre, () => cartes(j), 'cartes']), ...C.quizzes.filter(q => q.id !== 'q1' && q.questions.length).map(q => [q.title, () => quiz(structuredClone(q)), 'question'])];
   $('#games').replaceChildren(...g.map(([t, f, d]) => { const b = B(undefined, '', f); b.innerHTML = DESSIN[d]; b.append(el('b', '', t)); return b; })); }
 function contact(d) {
   const mail = d.buttons.find(b => /^mailto:/i.test(b.url || ''))?.url.slice(7) || '';
@@ -224,12 +272,12 @@ if (APERCU) {
   const OU = {page:'#hello', 'textes.contact':'#contact', 'textes.tableau':'#tableau', 'textes.soiree':'#soir', 'textes.sousSoiree':'#soir', buttons:'#ways', quizzes:'#ways', posts:'#fil', hidden:'#fil', pin:'#lead', art:'#tableau', blocs:'#blocs .bloc:last-child'};
   addEventListener('message', e => { const m = e.data?.apercu; if (e.origin !== location.origin || e.source !== parent || !m) return;
     recu = true; C = tidy(m.data); sig = ''; force = m.soir; if (dlg.open) dlg.close(); mode(); settings(); if ($('#hello')) $('#hello').textContent = ton(C.page.intro); draw();
-    const k = m.montre?.[0], c = k && $(k === 'cartes' ? night ? '#games button:nth-child(3)' : '#ways .quiz' : k === 'jeux' ? '#games button:nth-child(' + (3 + C.jeux.length) + ')' : k === 'quizzes' && night ? '#games button:last-child' : OU[k] || '#rien');
+    const k = m.montre?.[0], c = k && $(k === 'cartes' ? night ? '#games button:nth-child(3)' : '#ways .quiz' : k === 'jeux' ? '#games button:nth-child(' + (4 + C.jeux.length) + ')' : k === 'quizzes' && night ? '#games button:last-child' : OU[k] || '#rien');
     if (c) setTimeout(() => { c.scrollIntoView({block:c.offsetHeight > innerHeight * .8 ? 'start' : 'center', behavior:'instant'}); c.classList.remove('montre'); void c.offsetWidth; c.classList.add('montre'); setTimeout(() => c.classList.remove('montre'), 3200); }, 500); });
   document.addEventListener('click', e => { const a = e.target.closest('a'); if (a && !a.getAttribute('href')?.startsWith('#')) e.preventDefault(); }, true);
   parent.postMessage({pret:true}, location.origin);
 }
-chat(); settings(); sync().catch(() => {}); config().then(() => load()).then(() => load(true, true));
+chat(); settings(); sync().catch(() => {}); config().then(() => { const b = new URLSearchParams(location.search).get('bingo'); if (/^[0-9a-f-]{36}$/i.test(b || '')) partie(b); return load(); }).then(() => load(true, true));
 setInterval(() => sync().catch(() => {}), 10000); setInterval(() => document.hidden || config(), 15000); setInterval(() => document.hidden || load(true), 120000); setInterval(stamp, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { config(); load(true); } });
 if (!APERCU && location.hostname.endsWith('github.io') && !sessionStorage.getItem('copo-seen')) { sessionStorage.setItem('copo-seen', 1); rpc('count_visit').catch(() => {}); }
