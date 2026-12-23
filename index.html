@@ -68,7 +68,7 @@ dialog.clair,dialog.clair::backdrop{background:#fff;color:var(--k)}.clair .play{
 .puces{display:flex;flex-wrap:wrap;gap:8px}.play .puces .btn{background:var(--g);color:var(--k);min-height:50px;padding:8px 18px}.play .puces [aria-pressed=true]{background:var(--k);color:#fff}
 .notif{background:var(--g);border-radius:26px;padding:20px;display:grid;gap:12px;justify-items:start}.play .notif .btn{background:#1a7f37;color:#fff}.play .notif .btn.non{background:#fff;color:var(--k)}.notif [role=alert]:empty{display:none}.play .fini{background:var(--k);color:#fff}
 [data-installe]{background:#1a7f37;color:#fff}.invite .opts{justify-content:flex-start}
-.gestes{display:grid;gap:8px;font-weight:700;font-size:18px;line-height:1.2}.gestes span{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:12px 14px}.gestes svg{flex:none;width:26px;height:26px;fill:none;stroke:#0a66c2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.etapes{list-style:none;margin:0;padding:0;display:grid;gap:18px;font-size:20px;font-weight:600;line-height:1.25}.etapes li{display:flex;align-items:center;gap:16px}.etapes svg{flex:none;width:34px;height:34px;fill:none;stroke:#0a66c2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.deja{color:var(--m);border-top:1px solid var(--g);padding-top:18px}
 /* bingo */
 .play .btn.or{background:#f3b72e}.play .btn.vide{background:#2b2b2b;color:#fff}.play .btn.vide[aria-pressed=true]{background:#fff;color:var(--k)}
 .bingo{display:grid;gap:18px;justify-items:center;width:min(100%,520px)}.bingo>div{width:100%}.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.case{aspect-ratio:1;border-radius:18px;background:#262626;padding:8px;font-size:clamp(13px,3.7vw,18px);font-weight:600;line-height:1.15;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;display:grid;place-items:center}.case.fait{background:#fff;color:var(--k)}.case.or{background:#f3b72e;color:var(--k)}.fete{animation:fete .5s 2}@keyframes fete{50%{transform:scale(1.05) rotate(1deg)}}
@@ -202,11 +202,18 @@ const abonne = async () => { try { return await (await navigator.serviceWorker.g
 const inscrit = s => { const j = s.toJSON(); return poste({action:'abonner', endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, sujets:mes}); };
 // Télécharger l'appli : le navigateur l'installe directement (Android, Chrome, Edge). Apple ne le permet pas : deux gestes à montrer.
 let pose = null; const peutPoser = () => !APERCU && !INSTALLE && (!!pose || IOS), boutons = () => document.querySelectorAll('[data-installe]').forEach(b => b.hidden = !peutPoser());
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); pose = e; boutons(); }); addEventListener('appinstalled', () => { pose = null; boutons(); });
-const GESTES = '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>Partager</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM12 8v8M8 12h8"/></svg>Sur l’écran d’accueil</span>';
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pose = e; boutons(); }); addEventListener('appinstalled', () => { pose = null; boutons(); show(el('h2', '', 'C’est installé !'), el('p', '', 'Ouvre l’appli avec l’icône « ! ».')); dlg.className = 'clair'; });
+const DESSINS = {partage:'<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>', plus:'<path d="M4 4h16v16H4zM12 8v8M8 12h8"/>', menu:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>'};
+// Quand le navigateur ne peut pas installer tout seul : les gestes à faire, jamais un bouton muet
+function guide() {
+  const u = navigator.userAgent, L = IOS ? [['partage','Touche Partager. Il est parfois caché derrière « ••• ».'],['plus','Choisis « Sur l’écran d’accueil ».']] : /android/i.test(u) ? [['menu','Ouvre le menu du navigateur.'],['plus','Choisis « Installer » ou « Ajouter à l’écran d’accueil ».']] : /edg\//i.test(u) ? [['menu','Ouvre le menu « ••• », puis « Plus d’outils » ou « Applications ».'],['plus','Choisis « Installer ce site en tant qu’application ».']] : [['menu','Ouvre le menu du navigateur, puis « Caster, enregistrer et partager ».'],['plus','Choisis « Installer la page en tant qu’application ».']];
+  const o = el('ol', 'etapes'); o.innerHTML = L.map(([d, x]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${DESSINS[d]}</svg><span>${x}</span></li>`).join('');
+  show(el('h2', '', 'Télécharger l’appli'), el('p', '', IOS ? 'Apple ne laisse pas un site s’installer tout seul.' : 'Ton navigateur n’a pas lancé l’installation. Tu peux la faire toi-même.'), o, el('p', 'deja', 'Tu l’as déjà ? Ouvre-la avec l’icône « ! ».')); dlg.className = 'clair'; dlg.scrollTop = 0;
+}
 async function installe() {
-  if (pose) { const p = pose; pose = null; boutons(); await p.prompt(); return; }
-  if (IOS) { if (!dlg.open) sujets(); const g = $('.gestes'); g.hidden = false; g.scrollIntoView({block:'center'}); }
+  if (!pose) return guide(); const p = pose, t0 = performance.now(); pose = null; let c = null;
+  // Certains navigateurs annulent sans rien afficher : personne ne répond en moins d'une demi-seconde
+  try { c = await p.prompt() || await p.userChoice; } catch {} if (!c || c.outcome !== 'accepted' && performance.now() - t0 < 500) guide(); boutons();
 }
 const boutonPose = () => { const b = B('Télécharger l’appli', 'btn', installe); b.dataset.installe = ''; b.onclick = null; b.hidden = !peutPoser(); return b; };
 document.addEventListener('click', e => { if (e.target.closest('[data-installe]')) installe(); });
@@ -219,8 +226,9 @@ function sujets() {
 const coupe = async a => { await poste({action:'retirer', endpoint:a.endpoint}); await a.unsubscribe(); };
 async function notifs(N, erreur = '') {
   const titre = el('h3', '', 'Recevoir les notifs'), dit = el('p', '', 'Une par jour au maximum, vers 18 h, sur un article de tes sujets.'), err = el('p', '', erreur); err.setAttribute('role', 'alert');
+  if (IOS && !INSTALLE) return N.replaceChildren(titre, el('p', '', 'Une par jour au maximum, sur tes sujets. Elles arrivent dans l’appli.'), boutonPose());
   if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) {
-    if (IOS && !INSTALLE) { const g = el('div', 'gestes'); g.innerHTML = GESTES; g.hidden = true; return N.replaceChildren(titre, el('p', '', 'Une par jour au maximum, sur tes sujets. Elles arrivent dans l’appli.'), boutonPose(), g); }
+
     return N.replaceChildren(titre, el('p', '', IOS ? 'Il faut une version plus récente d’iOS (16.4 ou plus).' : 'Ce navigateur ne gère pas les notifs. Essaie avec Chrome, Edge, Firefox ou Safari.'));
   }
   if (Notification.permission === 'denied') return N.replaceChildren(titre, el('p', '', 'Tu les as bloquées pour ce site. Autorise-les dans les réglages de ton navigateur ou de ton téléphone, puis reviens ici.'));
