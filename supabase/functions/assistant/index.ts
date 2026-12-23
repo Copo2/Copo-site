@@ -7,7 +7,7 @@ const API = 'https://wnuaudprxkdwylxpsxgw.supabase.co';
 const KEY = 'sb_publishable_fylhiTNrsYp5whj8LDD3Sg_Q9lE_kII';
 const FIL = [API + '/functions/v1/news', 'https://raw.githubusercontent.com/Copo2/Copo-site/actus/journal.json'];
 const CORS = {'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'authorization, apikey, content-type', 'Access-Control-Allow-Methods':'POST, OPTIONS'};
-const THEMES = ['espace','drone','jeux','ia','cyber','serveurs','auto','climat','mobile','cinema','musique','scene','livre','pierre','photo','expo','ville','argent','code','sport','foot','rugby','basket','tennis','velo','course','ski','natation','boxe','f1'];
+const THEMES = ['espace','drone','jeux','ia','cyber','serveurs','auto','climat','mobile','cinema','musique','scene','livre','pierre','photo','expo','ville','argent','code','sport','foot','rugby','basket','tennis','velo','course','ski','natation','boxe','f1','monde','usa','politique','justice','sante','armee','secours','transport','ecole'];
 // Le secret a été enregistré sous ce second nom dans Supabase
 const cleIA = () => (Deno.env.get('ANTHROPIC_API_KEY') || Deno.env.get('Anthropic API') || '').trim();
 const KEYS = ['page','textes','buttons','quizzes','posts','pin','hidden','art','blocs','off','css','cartes','jeux'];
@@ -75,14 +75,14 @@ function clean(key: string, v: any, data: any, news: any[]) {
     const o = {id:id(b?.id), titre:str(b?.titre, 90, 'Le titre du bloc', true), texte:str(b.texte, 900, 'Le texte du bloc'), photo:b.photo || '', lien:link(b.lien, 'Le lien du bloc'), bouton:str(b.bouton, 40, 'Le bouton du bloc')};
     return o;
   });
-  if (key === 'off') return list(v, 6, 'Les rubriques').map(x => { need(['tableau','recette','messagerie','tech','culture','sport'].includes(x), 'Rubrique inconnue'); return x; });
+  if (key === 'off') return list(v, 6, 'Les rubriques').map(x => { need(['tableau','recette','messagerie','tech','art','culture','sport'].includes(x), 'Rubrique inconnue'); return x; });
   if (key === 'css') { const s = str(v, 6000, 'Le style'); need(!/@import|url\s*\(|<|\\/i.test(s), 'Le style ne peut pas contenir @import, url(), < ni \\'); return s; }
   if (key === 'cartes') { need(v && typeof v === 'object' && !Array.isArray(v), 'cartes doit être un objet'); return Object.fromEntries(Object.entries(v).map(([k, l]) => { need(JEUX.includes(k), 'Jeu inconnu : ' + k); return [k, list(l, 200, 'Les cartes').map(c => carte(k, c))]; })); }
   if (key === 'jeux') return list(v, 8, 'Les jeux').map(j => ({id:id(j?.id), titre:str(j?.titre, 40, 'Le nom du jeu', true), regle:str(j.regle, 160, 'La règle'), cartes:list(j.cartes, 200, 'Les cartes').map(c => carte('libre', c))}));
   throw new Error('Réglage inconnu : ' + key);
 }
 
-const RULES = `Tu es l'assistant du site personnel de Nils Van Caeneghem, un site d'actualité tech, culture et sport dont le logo est « ! ». Tu parles avec Nils, le propriétaire, depuis son téléphone. Tu appliques ses demandes sur le site avec tes outils. Chaque modification est en ligne en 15 secondes, et Nils peut l'annuler d'un bouton.
+const RULES = `Tu es l'assistant du site personnel de Nils Van Caeneghem, un site d'actualité (grandes news à la une, puis rubriques tech, art, culture et sport) dont le logo est « ! ». Tu parles avec Nils, le propriétaire, depuis son téléphone. Tu appliques ses demandes sur le site avec tes outils. Chaque modification est en ligne en 15 secondes, et Nils peut l'annuler d'un bouton.
 
 Réponds en français, en le tutoyant, en une ou deux phrases courtes, sans mise en forme ni termes techniques. Quand la demande est claire, fais-la directement. S'il manque une information que toi seul ne peux pas connaître (une adresse, une date, un choix de contenu), pose une seule question. Pour un texte ou un quiz, écris le contenu toi-même. N'invente jamais un lien ni un fait sur Nils. Ne dis qu'une chose est faite que si l'outil a confirmé.
 
@@ -96,7 +96,7 @@ Réglages modifiables avec modifier_site. Chaque changement remplace toute la va
 - hidden : liens des news masquées.
 - art : tableau du jour. "" = automatique, sinon 0 à 9 : 0 à 9 suit l'ordre de la liste des tableaux donnée plus bas.
 - blocs : [{id, titre, texte, photo, lien, bouton}], rubriques libres affichées après le tableau. photo est un thème : ${THEMES.join(', ')}.
-- off : rubriques cachées parmi tableau, recette (la recette du jour, automatique), messagerie, tech, culture, sport.
+- off : rubriques cachées parmi tableau, recette (la recette du jour, automatique), messagerie, tech, art, culture, sport.
 - cartes : {jamais, qui, prefere, defi, niche, quiz}, cartes ajoutées en plus de celles d'origine. Pour en ajouter, utilise toujours ajouter_cartes. Ne passe par modifier_site que pour en retirer ou en corriger.
 - jeux : [{id, titre, regle, cartes:[textes]}], nouveaux jeux de cartes du mode soirée. Chacun a sa case, et on tire une carte au hasard. Parfait pour Action ou vérité, un jeu de rôles, de mime ou de débat. Écris au moins 20 cartes à la création.
 - css : feuille de style ajoutée au site. Variables sur :root : --k (noir, boutons et texte), --g (gris clair), --m (gris du texte secondaire). body = fond et texte. Sélecteurs : .hero (une), .sl h2 (grand titre), .logo svg (logo, fill), .feed, .tabs button, .wall (grille), .it (carte), .it h3, .art (tableau), .recette, .bloc, .talk (contact), .chat, .btn, .dock (barre du bas), .night (body en soirée). Garde un contraste lisible et un site utilisable sur téléphone.
@@ -146,7 +146,7 @@ async function handle(req: Request) {
   const before = (await db('config?select=data&id=eq.1'))[0].data;
   let data = {textes:{}, posts:[], pin:null, hidden:[], art:'', blocs:[], off:[], css:'', cartes:{}, jeux:[], nightUntil:0, ...before};
   let news: any[] = [];
-  for (const u of FIL) try { const n = await fetch(u, {signal:AbortSignal.timeout(10000)}).then(r => r.json()); news = ['tech','culture','sport'].flatMap(k => (n[k] || []).map((x: any) => ({...x, k}))); if (news.length) break; } catch { /* source suivante */ }
+  for (const u of FIL) try { const n = await fetch(u, {signal:AbortSignal.timeout(10000)}).then(r => r.json()); news = ['une','tech','art','culture','sport'].flatMap(k => (n[k] || []).map((x: any) => ({...x, k}))); if (news.length) break; } catch { /* source suivante */ }
   const done: string[] = [], sources: {titre:string, url:string}[] = [];
   const save = async (next: any, what: string) => { const r = await db('config?id=eq.1', {method:'PATCH', body:{data:next}}); need(r.length, 'La base a refusé'); data = next; done.push(what); };
   async function run(name: string, input: any) {

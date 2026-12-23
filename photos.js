@@ -130,15 +130,95 @@ const P = {
   "soiree-3.jpg",
   "soiree-4.jpg"
  ],
- "foot": ["foot-1.jpg", "foot-2.jpg", "foot-3.jpg"],
- "rugby": ["rugby-1.jpg", "rugby-2.jpg"],
- "basket": ["basket-1.jpg", "basket-2.jpg"],
- "tennis": ["tennis-1.jpg", "tennis-2.jpg"],
- "velo": ["velo-1.jpg", "velo-2.jpg"],
- "course": ["course-1.jpg", "course-2.jpg", "course-3.jpg"],
- "ski": ["ski-1.jpg", "ski-2.jpg", "ski-3.jpg"],
- "natation": ["natation-1.jpg"],
- "boxe": ["boxe-1.jpg", "boxe-2.jpg"],
- "f1": ["f1-1.jpg"],
- "sport": ["sport-1.jpg", "sport-2.jpg", "sport-3.jpg", "sport-4.jpg", "sport-5.jpg"]
+ "foot": [
+  "foot-1.jpg",
+  "foot-2.jpg",
+  "foot-3.jpg"
+ ],
+ "rugby": [
+  "rugby-1.jpg",
+  "rugby-2.jpg"
+ ],
+ "basket": [
+  "basket-1.jpg",
+  "basket-2.jpg"
+ ],
+ "tennis": [
+  "tennis-1.jpg",
+  "tennis-2.jpg"
+ ],
+ "velo": [
+  "velo-1.jpg",
+  "velo-2.jpg"
+ ],
+ "course": [
+  "course-1.jpg",
+  "course-2.jpg",
+  "course-3.jpg"
+ ],
+ "ski": [
+  "ski-1.jpg",
+  "ski-2.jpg",
+  "ski-3.jpg"
+ ],
+ "natation": [
+  "natation-1.jpg"
+ ],
+ "boxe": [
+  "boxe-1.jpg",
+  "boxe-2.jpg"
+ ],
+ "f1": [
+  "f1-1.jpg"
+ ],
+ "sport": [
+  "sport-1.jpg",
+  "sport-2.jpg",
+  "sport-3.jpg",
+  "sport-4.jpg",
+  "sport-5.jpg"
+ ],
+ "monde": [
+  "monde-1.jpg",
+  "monde-2.jpg",
+  "monde-3.jpg",
+  "monde-4.jpg",
+  "monde-5.jpg",
+  "monde-6.jpg"
+ ],
+ "usa": [
+  "usa-1.jpg",
+  "usa-2.jpg",
+  "usa-3.jpg"
+ ],
+ "politique": [
+  "politique-1.jpg",
+  "politique-2.jpg"
+ ],
+ "justice": [
+  "justice-1.jpg",
+  "justice-2.jpg"
+ ],
+ "sante": [
+  "sante-1.jpg",
+  "sante-2.jpg",
+  "sante-3.jpg"
+ ],
+ "armee": [
+  "armee-1.jpg",
+  "armee-2.jpg",
+  "armee-3.jpg"
+ ],
+ "secours": [
+  "secours-1.jpg",
+  "secours-2.jpg"
+ ],
+ "transport": [
+  "transport-1.jpg",
+  "transport-2.jpg",
+  "transport-3.jpg"
+ ],
+ "ecole": [
+  "ecole-1.jpg"
+ ]
 };

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="L’actu tech, culture et sport, un tableau et une recette par jour, et de quoi écrire à Nils Van Caeneghem.">
+<meta name="description" content="Les grandes news du jour, l’actu tech, art, culture et sport, un tableau et une recette par jour, et de quoi écrire à Nils Van Caeneghem.">
 <title>! par un jeune cadre dynamique en quête de succès</title>
 <link rel="icon" href="appli/icon.png"><link rel="apple-touch-icon" href="appli/icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="!"><meta name="theme-color" content="#0b0b0b">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,6 +50,7 @@ form{display:grid;gap:8px;margin-top:16px}input,textarea{width:100%;border:0;bor
 /* barre */
 .dock{color:var(--k);position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;background:#fff;border-radius:99px;padding:6px;box-shadow:0 4px 26px #0005}.dock a{padding:0 16px;min-height:48px;display:flex;align-items:center;border-radius:99px;font-weight:700;font-size:16px}.dock .on{background:var(--g)}.dock .ic{display:flex;align-items:center;border-radius:99px;width:48px;padding:0;justify-content:center;background:var(--k);color:#fff}.dock .linkedin,.ways .linkedin{background:#0a66c2;color:#fff}.dock .mail,.ways .mail{background:#c5221f;color:#fff}.dock .message,.chat .btn{background:#1a7f37;color:#fff}.ways .contact{background:#6d3fc0;color:#fff}.ways .quiz{background:#b45309;color:#fff}.dock svg{width:22px;height:22px}svg{fill:currentColor}
 @media(max-width:560px){.dock .large{display:none}}
+@media(max-width:560px){.tabs{gap:6px}.tabs button{padding:0 12px;font-size:16px}}
 body:has(form :is(input,textarea):focus) .dock{display:none}
 /* soirée */
 .night{background:var(--k);color:#fff}.soir{padding:calc(18px + env(safe-area-inset-top)) var(--p) 40px}.soir .logo{margin-bottom:26px}.soir .logo svg{fill:#fff}.soir h2{font-size:clamp(50px,15vw,130px);margin:26px 0 8px}.soir>p{margin:0 0 24px;font-size:19px}
@@ -92,13 +93,13 @@ dialog.clair,dialog.clair::backdrop{background:#fff;color:var(--k)}.clair .play{
 <nav class="dock" id="dock" aria-label="Rubriques et contact"></nav>
 <button class="fresh" id="fresh" hidden></button>
 <dialog id="dlg"><button class="btn w s x" id="quit">Fermer</button><div class="play" id="play"></div></dialog>
-<script src="store.js?9"></script>
-<script src="sujets.js?9"></script>
-<script src="photos.js"></script>
+<script src="store.js?10"></script>
+<script src="sujets.js?10"></script>
+<script src="photos.js?10"></script>
 <script src="tableaux.js"></script>
 <script src="recettes.js"></script>
-<script src="quizz.js?9"></script>
-<script src="soiree.js?9"></script>
+<script src="quizz.js?10"></script>
+<script src="soiree.js?10"></script>
 <script>
 {
 const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -134,12 +135,13 @@ function mode() { const n = force ?? Date.now() < C.nightUntil; if (n === night)
 async function config() { if (recu) return; let c; try { c = tidy((await api('/rest/v1/config?select=data&id=eq.1'))[0].data); } catch {} const s = c ? JSON.stringify(c) : sig, diff = s !== sig; if (recu) return; if (diff) { C = c; sig = s; } if (mode() || diff) { settings(); draw(); } }
 // News
 P.serveurs ||= P.code;
-const THEMES = [['espace',/espace|fus[ée]e|spacex|nasa|satellite|\blune\b|plan[èe]te|ariane|astro/i],['drone',/drone/i],['jeux',/jeux? vid|playstation|xbox|nintendo|switch|steam|gaming|manette/i],['ia',/\bIA\b|openai|chatgpt|claude|anthropic|gemini|mistral|kimi|robot|intelligence artificielle/i],['cyber',/cyber|pirat|hack|faille|fuite|surveillance|vid[ée]oprotection|mot de passe/i],['serveurs',/data ?cent|serveur|cloud|r[ée]seau|fibre|\bbox\b|internet/i],['auto',/tesla|voiture|auto(?!r)|v[ée]hicule|borne|conduite|\bFSD\b/i],['climat',/climat|ni[ñn]o|m[ée]t[ée]o|oc[ée]an|temp[êe]te|chaleur/i],['mobile',/iphone|android|smartphone|samsung|apple|application|whatsapp|instagram|tiktok|r[ée]seaux sociaux/i],['cinema',/film|cin[ée]ma|s[ée]rie|netflix|spielberg|rocky|acteur|actrice|r[ée]alisat|streaming/i],['musique',/musique|concert|album|chant|rap\b|festival|op[ée]ra/i],['scene',/th[ée][âa]tre|danse|sc[èe]ne|com[ée]di/i],['livre',/\blivre|\bromans?\b|saga|[ée]crivain|litt[ée]r|bd\b|manga|po[èe]/i],['pierre',/arch[ée]olog|\bantiqu|mosa[ïi]que|gr[èe]ce|\bromain|[ée]gypt|ch[âa]teau|cath[ée]drale|patrimoine/i],['photo',/photo/i],['expo',/expo|mus[ée]e|peint|artiste|tableau|sculpt|galerie|\bart\b/i],['ville',/paris|ville|architect/i],['argent',/google|microsoft|amazon|meta\b|milliard|rachat|bourse|europe|amende|entreprise/i]];
+const THEMES = [['espace',/espace|fus[ée]e|spacex|nasa|satellite|\blune\b|plan[èe]te|ariane|astro/i],['drone',/drone/i],['jeux',/jeux? vid|playstation|xbox|nintendo|switch|steam|gaming|manette/i],['ia',/\bIA\b|openai|chatgpt|claude|anthropic|gemini|mistral|kimi|robot|intelligence artificielle/i],['cyber',/cyber|pirat|hack|faille|fuite|surveillance|vid[ée]oprotection|mot de passe/i],['serveurs',/data ?cent|serveur|cloud|r[ée]seau|fibre|\bbox\b|internet/i],['auto',/tesla|voiture|auto(?!r)|v[ée]hicule|borne|conduite|\bFSD\b/i],['climat',/climat|ni[ñn]o|m[ée]t[ée]o|oc[ée]an|temp[êe]te|chaleur/i],['mobile',/iphone|android|smartphone|samsung|apple|application|whatsapp|instagram|tiktok|r[ée]seaux sociaux/i],['cinema',/film|cin[ée]ma|s[ée]rie|netflix|spielberg|rocky|acteur|actrice|r[ée]alisat|streaming/i],['musique',/musique|concert|album|chant(?!ier)|rap\b|festival|op[ée]ra/i],['scene',/th[ée][âa]tre|danse|sc[èe]ne|com[ée]di/i],['livre',/\blivre|\bromans?\b|saga|[ée]crivain|litt[ée]r|bd\b|manga|po[èe]/i],['pierre',/arch[ée]olog|\bantiqu|mosa[ïi]que|gr[èe]ce|\bromain|[ée]gypt|ch[âa]teau|cath[ée]drale|patrimoine/i],['photo',/photo/i],['expo',/expo|mus[ée]e|peint|artiste|tableau|sculpt|galerie|\bart\b/i],['ville',/paris|ville|architect/i],['argent',/google|microsoft|amazon|meta\b|milliard|rachat|bourse|europe|amende|entreprise/i]];
 const SPORTS = [['rugby',/rugby|top 14|xv de france|\bffr\b/i],['basket',/basket|\bnba\b|wembanyama|euroligue/i],['tennis',/tennis|roland|wimbledon|\batp\b|\bwta\b|djokovic|alcaraz|sinner/i],['velo',/cyclis|v[ée]lo\b|tour de france|pogacar|vingegaard|giro/i],['ski',/\bski|biathlon|snowboard|slalom/i],['natation',/natation|nageu|marchand\b|piscine/i],['boxe',/box[eé]|\bufc\b|\bmma\b|judo/i],['f1',/\bf1\b|formule 1|grand prix|motogp|verstappen/i],['course',/marathon|athl[ée]tisme|\btrail\b|sprint/i],['foot',/foot|ligue [12]|coupe de france|mercato|\bpsg\b|\bol\b|\bom\b|bleus|mbapp|premier league|\bliga\b|real madrid|bar[çc]a|but(eur|s)?\b|entra[îi]neur/i]];
+const UNES = [['espace',THEMES[0][1]],['armee',/guerre|arm[ée]e|militaire|frappe|missile|soldat|hezbollah|otan\b|cessez/i],['sante',/grippe|covid|sant[ée]|h[ôo]pita|m[ée]decin|vaccin|[ée]pid[ée]mi|virus|bronchiolite/i],['justice',/proc[èe]s|justice|tribunal|condamn|\bjuge|prison|garde [àa] vue|mis en examen|cour d/i],['cinema',/cin[ée]ma|hollywood|acteur|actrice|r[ée]alisat|\bfilm/i],['usa',/trump|[ée]tats-unis|am[ée]ricain|washington|maison blanche/i],['politique',/pr[ée]sidentielle|macron|[ée]lys[ée]e|matignon|assembl[ée]e|s[ée]nat\b|d[ée]put[ée]|ministre|budget|motion|[ée]lection|municipal/i],['secours',/police|incendie|explosion|accident|attaque|agress|meurtre|fusillade|disparu|s[ée]isme|naufrage/i],['transport',/sncf|\btrain|avion|a[ée]roport|gr[èe]ve|\bvol\b/i],['ecole',/[ée]cole|lyc[ée]e|[ée]l[èe]ve|enseignant|coll[èe]ge|\bbac\b/i],...THEMES.filter(t => ['climat','ia','cyber','musique','livre','expo','auto'].includes(t[0])),['foot',/foot|ligue 1|\bpsg\b|mbapp/i],['sport',/sport|champion|\bjo\b/i],['argent',/inflation|prix|[ée]conom|imp[ôo]t|\bdette|bourse|milliard|entreprise/i]];
 let used = new Set(), given = new Map();
 function photo(x) {
   if (given.has(x.link)) return given.get(x.link);
-  const hit = (x.k === 'sport' ? SPORTS : THEMES).find(([k, r]) => P[k]?.length && r.test(x.k === 'sport' ? x.title + ' ' + x.link : x.title)), order = [...(hit ? [hit[0]] : []), ...(x.k === 'sport' ? ['sport'] : x.k === 'tech' ? ['code','argent','mobile'] : ['expo','ville','scene','livre'])];
+  const hit = (x.k === 'sport' ? SPORTS : x.k === 'une' ? UNES : THEMES).find(([k, r]) => P[k]?.length && r.test(x.k === 'sport' ? x.title + ' ' + x.link : x.title)), order = [...(hit ? [hit[0]] : []), ...(x.k === 'sport' ? ['sport'] : x.k === 'tech' ? ['code','argent','mobile'] : x.k === 'une' ? ['monde','ville','politique'] : ['expo','ville','scene','livre'])];
   const pool = order.flatMap(k => P[k] || []), c = 'photos/' + (pool.find(p => !used.has('photos/' + p)) || pool[given.size % pool.length]); used.add(c); given.set(x.link, c); return c;
 }
 const seen = localStorage.getItem('nils-vu') || ''; const CLOCHE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7v5l2 3.500H3L5 14V9a7 7 0 0 1 7-7zM9 19h6a3 3 0 0 1-6 0z"/></svg>'; let D = null, next = null, max = 11, fresh = new Set();
@@ -147,19 +149,23 @@ const seen = localStorage.getItem('nils-vu') || ''; const CLOCHE = '<svg viewBox
 let mes = []; try { const x = JSON.parse(localStorage.getItem('copo-sujets')); if (Array.isArray(x)) mes = SUJETS.map(s => s[0]).filter(k => x.includes(k)); } catch {}
 let tab = mes.length ? 'toi' : 'tout'; const aime = x => SUJETS.some(s => mes.includes(s[0]) && parle(x, x.k, s));
 const ago = t => { const m = Math.max(0, Math.floor((Date.now() - new Date(t)) / 6e4)); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.floor(m / 60)} h` : m < 2880 ? 'hier' : `il y a ${Math.floor(m / 1440)} jours`; };
-const feed = d => ['tech','culture','sport'].flatMap(k => (d[k] || []).map(x => ({...x, k}))).filter((x, i, a) => a.findIndex(y => y.link === x.link) === i);
+// « une » : les grandes news, déjà classées par importance. Les autres rubriques sont plus pointues.
+const feed = d => ['une','tech','art','culture','sport'].flatMap(k => (d[k] || []).map(x => ({...x, k})));
+const unique = L => L.filter((x, i, a) => x && a.findIndex(y => y && y.link === x.link) === i);
 const all = d => [...C.posts.map(p => ({...p, k:'nils', source:'Nils', url:safeUrl(p.link || ''), link:'post:' + p.id})), ...feed(d)].filter(x => !C.hidden.includes(x.link) && !C.off.includes(x.k)).sort((x, y) => new Date(y.at) - new Date(x.at));
 const card = (x, cls, inside) => { const u = x.k === 'nils' ? x.url : safeUrl(x.link); return u ? `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${inside}</a>` : `<div class="${cls}">${inside}</div>`; };
 const read = (x, cls) => x.k !== 'nils' || x.url ? `<span class="btn ${cls}">Lire l’article</span>` : '';
 const img = (x, lazy) => `<img class="ph" src="${photo(x)}" alt=""${lazy ? ' loading="lazy"' : ''}>`;
 function draw(keep) {
   if (!D) return; const L = all(D), pin = C.pin && (L.find(x => x.link === C.pin.link) || (!C.pin.link.startsWith('post:') && C.pin));
-  const te = L.filter(x => x.k === 'tech'), cu = L.filter(x => x.k !== 'tech' && x.k !== 'sport'), sp = L.filter(x => x.k === 'sport'), top = [pin, ...L.filter(aime).slice(0, 5), te[0], sp[0], cu[0], te[1], cu[1], te[2]].filter((x, i, a) => x && a.findIndex(y => y && y.link === x.link) === i).slice(0, 5);
+  const de = k => L.filter(x => x.k === k), te = de('tech'), cu = [...de('culture'), ...de('art')], sp = de('sport');
+  // Sans grandes news (copie de secours), un article de chaque rubrique
+  const une = (D.une || []).map(x => L.find(y => y.k === 'une' && y.link === x.link)).filter(Boolean), gros = une.length > 4 ? une : [te[0], sp[0], cu[0], te[1], cu[1], te[2], sp[1], cu[2], te[3], sp[2], cu[3]], top = unique([pin, ...gros]).slice(0, 5);
   if (!keep) { $('#lead').innerHTML = top.map((x, i) => card(x, 'sl', `${img(x, i)}<div><p>${esc(x.source)}, ${ago(x.at)}</p><h2>${esc(x.title)}</h2>${read(x, 'w')}</div>`)).join(''); $('#dots').innerHTML = top.map((x, i) => `<button data-s="${i}" aria-label="Info ${i + 1}" aria-current="${!i}"><i></i></button>`).join(''); $('#lead').scrollLeft = 0; }
   $('#invite').hidden = mes.length > 0; if (tab === 'toi' && !mes.length) tab = 'tout';
-  $('#tabs').innerHTML = [...(mes.length ? [['toi','Pour toi']] : []),['tout','Tout'],['tech','Tech'],['culture','Culture'],['sport','Sport'],...(C.posts.length ? [['nils','Nils']] : [])].filter(([k]) => !C.off.includes(k) && (k !== 'sport' || L.some(x => x.k === k))).map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === tab}">${t}</button>`).join('') + (mes.length ? `<button class="reg" data-sujets>${CLOCHE}Mes sujets</button>` : '');
-  const R = L.filter(x => tab === 'tout' ? !top.some(y => y.link === x.link) : tab === 'toi' ? aime(x) : x.k === tab);
-  $('#list').innerHTML = R.slice(0, max).map(x => card(x, 'it', `<span class="f">${img(x, 1)}</span><h3>${esc(x.title)}</h3>${x.text ? `<p>${esc(x.text)}</p>` : ''}<span class="meta">${fresh.has(x.link) || seen && new Date(x.at) > new Date(seen) ? '<em>Nouveau</em>' : ''}${esc(x.source)}, ${ago(x.at)}</span>${read(x, 's')}`)).join('') || (tab === 'toi' ? '<p class="rien">Rien de neuf sur tes sujets pour l’instant. Le reste est dans « Tout ».</p>' : '');
+  $('#tabs').innerHTML = [...(mes.length ? [['toi','Pour toi']] : []),['tout','À la une'],['tech','Tech'],['art','Art'],['culture','Culture'],['sport','Sport'],...(C.posts.length ? [['nils','Nils']] : [])].filter(([k]) => !C.off.includes(k) && (!['sport','art'].includes(k) || L.some(x => x.k === k))).map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === tab}">${t}</button>`).join('') + (mes.length ? `<button class="reg" data-sujets>${CLOCHE}Mes sujets</button>` : '');
+  const R = tab === 'tout' ? unique([...de('nils'), ...gros]).filter(x => !top.some(y => y.link === x.link)) : tab === 'toi' ? unique(L.filter(aime)) : de(tab);
+  $('#list').innerHTML = R.slice(0, max).map(x => card(x, 'it', `<span class="f">${img(x, 1)}</span><h3>${esc(x.title)}</h3>${x.text ? `<p>${esc(x.text)}</p>` : ''}<span class="meta">${fresh.has(x.link) || seen && new Date(x.at) > new Date(seen) ? '<em>Nouveau</em>' : ''}${esc(x.source)}, ${ago(x.at)}${x.medias > 2 ? `. ${x.medias} médias en parlent` : ''}</span>${read(x, 's')}`)).join('') || (tab === 'toi' ? '<p class="rien">Rien de neuf sur tes sujets pour l’instant. Le reste est dans « À la une ».</p>' : '');
   $('#more').hidden = R.length <= max; stamp();
 }
 const stamp = () => { if (D) $('#up').textContent = 'Actualisé ' + ago(D.at); };
@@ -168,7 +174,7 @@ async function load(live, first) {
   if (!d) { if (!D) { $('#lead').innerHTML = '<div class="sl"><div><h2>Les news font une pause</h2></div></div>'; $('#up').textContent = 'Hors ligne'; } return; }
   if (!D) { D = d; localStorage.setItem('nils-vu', new Date().toISOString()); return draw(); }
   if (new Date(d.at) < new Date(D.at)) return;
-  const old = new Set(feed(D).map(x => x.link)), add = feed(d).filter(x => !old.has(x.link) && !C.hidden.includes(x.link));
+  const old = new Set(feed(D).map(x => x.link)), add = unique(feed(d)).filter(x => !old.has(x.link) && !C.hidden.includes(x.link) && (d.une ? x.k === 'une' : true));
   if (first && !night && scrollY < 80 && lead.scrollLeft < 5) { D = d; draw(); } else if (add.length && !night) { next = d; $('#fresh').textContent = add.length > 1 ? `${add.length} nouvelles infos` : '1 nouvelle info'; $('#fresh').hidden = false; } else D = d;
   stamp();
 }

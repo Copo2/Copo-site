@@ -5,8 +5,9 @@ import concurrent.futures as cf, datetime as dt, email.utils, html, json, pathli
 import xml.etree.ElementTree as ET
 FEEDS = {
     'tech': [('Next', 'https://next.ink/feed/'), ('Le Monde', 'https://www.lemonde.fr/pixels/rss_full.xml'), ('Numerama', 'https://www.numerama.com/feed/')],
-    'culture': [('Le Monde', 'https://www.lemonde.fr/culture/rss_full.xml'), ('Beaux Arts', 'https://www.beauxarts.com/feed/'), ('Connaissance des Arts', 'https://www.connaissancedesarts.com/feed/')],
-    'sport': [('L’Équipe', 'https://dwh.lequipe.fr/api/edito/rss?path=/'), ('RMC Sport', 'https://rmcsport.bfmtv.com/rss/fil-sport/'), ('20 Minutes', 'https://www.20minutes.fr/feeds/rss-sport.xml')]}
+    'art': [('Beaux Arts', 'https://www.beauxarts.com/feed/'), ('Le Journal des Arts', 'https://www.lejournaldesarts.fr/rss.xml'), ('Connaissance des Arts', 'https://www.connaissancedesarts.com/feed/')],
+    'culture': [('Le Monde', 'https://www.lemonde.fr/culture/rss_full.xml'), ('Trois Couleurs', 'https://www.troiscouleurs.fr/feed/'), ('Tsugi', 'https://www.tsugi.fr/feed/')],
+    'sport': [('L’Équipe', 'https://dwh.lequipe.fr/api/edito/rss?path=/'), ('RMC Sport', 'https://rmcsport.bfmtv.com/rss/fil-sport/'), ('So Foot', 'https://www.sofoot.com/rss')]}
 SKIP = re.compile(r'promo|bon plan|soldes|black friday|code réduction|\d\s?€|en direct', re.I)
 NOW = dt.datetime.now(dt.timezone.utc)
 
@@ -30,6 +31,19 @@ def read(feed):
             out.append({'title': title, 'link': link, 'source': name, 'at': when.isoformat()})
     return sorted(out, key=lambda a: a['at'], reverse=True)[:5]
 
+def ecrit(data):
+    out = pathlib.Path(sys.argv[1]); tmp = out.with_suffix('.tmp')
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding='utf-8'); tmp.replace(out)
+    print({k: len(v) for k, v in data.items() if k != 'at'})
+
+# D'abord l'édition de la fonction « news », avec les grandes news. Si elle est en panne, la dernière copie de moins de 6 h.
+for url in ('https://wnuaudprxkdwylxpsxgw.supabase.co/functions/v1/news', 'https://raw.githubusercontent.com/Copo2/Copo-site/actus/journal.json'):
+    try:
+        d = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'journal-rss/1.0'}), timeout=25).read(5_000_000))
+        if len(d.get('une', [])) > 4 and NOW - dt.datetime.fromisoformat(d['at'].replace('Z', '+00:00')) < dt.timedelta(hours=6): ecrit(d); raise SystemExit(0)
+    except Exception as e: print(f'copie ignorée ({type(e).__name__})')
+
+# Sinon, les flux directement
 data = {'at': NOW.isoformat()}
 with cf.ThreadPoolExecutor(6) as ex:
     for section, feeds in FEEDS.items():
@@ -37,6 +51,4 @@ with cf.ThreadPoolExecutor(6) as ex:
         # Une source après l'autre, pour varier
         data[section] = [l[i] for i in range(5) for l in lists if i < len(l)][:12]
 if not data['tech'] and not data['culture'] and not data['sport']: raise SystemExit('Aucun flux disponible : édition précédente conservée.')
-out = pathlib.Path(sys.argv[1]); tmp = out.with_suffix('.tmp')
-tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding='utf-8'); tmp.replace(out)
-print({k: len(v) for k, v in data.items() if k != 'at'})
+ecrit(data)
