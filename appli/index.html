@@ -53,7 +53,7 @@ nav{flex:none;display:flex;gap:8px;max-width:none;padding:6px max(16px,calc(50vw
 const $ = s => document.querySelector(s), app = $('#app');
 let tab = 'assistant', open = null, archives = false, D = null, S = null, refreshing = null, busy = false;
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const V = '5';
+const V = '6';
 // Session gardée en mémoire seulement, jamais sur le téléphone
 localStorage.removeItem('copo-session'); sessionStorage.removeItem('copo-session');
 let talk = read('copo-assistant') || [];
@@ -75,8 +75,36 @@ async function inbox() {
 const config = async () => (await db('config?select=data&id=eq.1'))[0].data;
 // Relit les réglages juste avant d'écrire, pour ne rien écraser
 async function edit(change) { const data = change(await config()), r = await db('config?id=eq.1', {method:'PATCH', body:{data}, prefer:'return=representation'}); if (!r?.length) throw new Error('refusé'); D.c = data; drawMode(); }
+// Face ID : clé d'accès enregistrée dans l'iPhone, vérifiée par Supabase
+const canFace = !!(window.PublicKeyCredential && navigator.credentials), hasFace = () => canFace && localStorage.getItem('copo-face') === '1';
+const bin = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const txt = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const ids = L => (L || []).map(c => ({...c, id:bin(c.id)}));
+const pack = c => ({id:c.id, rawId:txt(c.rawId), type:c.type, clientExtensionResults:c.getClientExtensionResults(), ...(c.authenticatorAttachment && {authenticatorAttachment:c.authenticatorAttachment}), response:{}});
+let asking = false, usePass = false;
+async function face(auto) {
+  if (asking || S || !hasFace()) return; asking = true; let sent = false;
+  try {
+    const o = await api('/auth/v1/passkeys/authentication/options', {method:'POST', body:{}}), c = await navigator.credentials.get({publicKey:{...o.options, challenge:bin(o.options.challenge), allowCredentials:ids(o.options.allowCredentials)}}), a = c.response;
+    const credential = {...pack(c), response:{clientDataJSON:txt(a.clientDataJSON), authenticatorData:txt(a.authenticatorData), signature:txt(a.signature), ...(a.userHandle && {userHandle:txt(a.userHandle)})}};
+    sent = true; setSession(await api('/auth/v1/passkeys/authentication/verify', {method:'POST', body:{challenge_id:o.challenge_id, credential}})); asking = false; return start();
+  } catch (e) {
+    asking = false; if (S) return;
+    if (sent && e.status >= 400 && e.status < 500) { localStorage.removeItem('copo-face'); login('Face ID n’est plus reconnu. Connecte-toi avec ton mot de passe pour le réactiver.'); }
+    else if (!auto && $('#note')) $('#note').textContent = e.name === 'NotAllowedError' ? 'Face ID n’a pas abouti. Réessaie.' : 'Pas de réponse. Vérifie ta connexion et réessaie.';
+  }
+}
+async function addFace() {
+  try {
+    const t = await token(), o = await api('/auth/v1/passkeys/registration/options', {method:'POST', body:{}, token:t}), p = o.options;
+    const c = await navigator.credentials.create({publicKey:{...p, challenge:bin(p.challenge), user:{...p.user, id:bin(p.user.id)}, excludeCredentials:ids(p.excludeCredentials)}}), a = c.response;
+    await api('/auth/v1/passkeys/registration/verify', {method:'POST', token:t, body:{challenge_id:o.challenge_id, credential:{...pack(c), response:{clientDataJSON:txt(a.clientDataJSON), attestationObject:txt(a.attestationObject), ...(a.getTransports && {transports:a.getTransports()})}}}});
+  } catch (e) { if (e.name !== 'InvalidStateError') { warn(e.name === 'NotAllowedError' ? 'Face ID n’a pas été activé. Tu peux réessayer.' : 'Face ID n’a pas pu être activé. Ton mot de passe marche toujours.'); draw(); return; } }
+  localStorage.setItem('copo-face', '1'); warn(''); draw();
+}
 function login(note = '') {
   $('#bar').hidden = $('#say').hidden = $('#nav').hidden = true; document.body.classList.remove('night'); warn('');
+  if (hasFace() && !usePass) { app.innerHTML = `<div style="text-align:center;padding-top:14vh"><button class="go" data-act="face" style="min-height:64px;padding:14px 28px;font-size:20px">Ouvrir avec Face ID</button><p id="note" role="alert" style="color:var(--red);font-weight:600">${esc(note)}</p><button data-act="pass" style="background:none">Utiliser mon mot de passe</button><p><small>Version ${V}</small></p></div>`; return; }
   app.innerHTML = `<form id="login"><h1 style="margin:10px 0 20px">Connexion</h1><label>Email<input id="email" name="username" type="email" required autocomplete="username"></label><label>Mot de passe<input id="pass" name="password" type="password" required autocomplete="current-password"></label><p id="note" role="alert" style="color:var(--red);font-weight:600">${esc(note)}</p><button class="go">Me connecter</button><p><small>Version ${V}</small></p></form>`;
 }
 // Mode : la soirée dure jusqu'à ce qu'on la change (date de fin en 2100)
@@ -107,9 +135,9 @@ function messages() {
 }
 let place = '';
 function draw(down) {
-  if (!D) return; drawMode();
+  if (!D) return; drawMode(); usePass = false;
   const t = tab === 'messages' && D.threads.find(t => t.id === open); if (t?.unread) patch(open, {unread:false});
-  const top = app.scrollTop, end = down || app.scrollHeight - top - app.clientHeight < 60; app.innerHTML = tab === 'assistant' ? assistant() : messages();
+  const top = app.scrollTop, end = down || app.scrollHeight - top - app.clientHeight < 60; app.innerHTML = (canFace && !hasFace() && !open ? '<button class="go" data-act="addface" style="width:100%;margin-bottom:18px;text-align:center">Activer Face ID</button>' : '') + (tab === 'assistant' ? assistant() : messages());
   const n = D.threads.filter(t => t.unread && !t.archived).length; $('#nav').hidden = false;
   $('#nav').innerHTML = [['assistant','Assistant'],['messages','Messages' + (n ? ` (${n})` : '')]].map(([k, v]) => `<button data-tab="${k}" ${k === tab ? 'aria-current="page"' : ''}>${v}</button>`).join('');
   const s = $('#say'), here = tab === 'assistant' ? 'a' : open || ''; s.hidden = !here; s.querySelector('button').disabled = tab === 'assistant' && busy;
@@ -131,6 +159,7 @@ async function ask(text) {
   busy = false; if (a.bad) talk.at(-1).bad = true; talk.push(a); keep(); draw(true);
 }
 const actions = {
+  face: () => face(), pass: () => { usePass = true; login(); }, addface: addFace,
   idea: t => ask(t), clear: () => { talk = []; keep(); draw(); },
   // Remet les réglages d'avant, sans toucher au mode si l'assistant ne l'avait pas changé
   undo: async i => { const m = talk[i]; warn(''); try { await edit(c => ({...m.undo, nightUntil:m.done.some(x => /^Mode (pro|soirée)$/.test(x)) ? m.undo.nightUntil || 0 : c.nightUntil || 0})); m.undone = true; delete m.undo; keep(); draw(); } catch (e) { fail(e); } },
@@ -139,7 +168,7 @@ const actions = {
   delthread: id => { if (!confirm('Supprimer définitivement cette conversation ?')) return; D.threads = D.threads.filter(t => t.id !== id); db('threads?id=eq.' + id, {method:'DELETE'}).catch(fail); open = null; draw(); },
   logout: () => { const t = S.access_token; setSession(null); D = null; talk = []; localStorage.removeItem('copo-assistant'); login(); api('/auth/v1/logout?scope=local', {method:'POST', token:t}).catch(() => {}); }
 };
-app.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) { b.disabled = b.dataset.act === 'undo'; actions[b.dataset.act](b.dataset.id); } });
+app.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) { b.disabled = /^(undo|addface)$/.test(b.dataset.act); actions[b.dataset.act](b.dataset.id); } });
 $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; open = null; archives = false; draw(); } });
 app.addEventListener('submit', async e => {
   e.preventDefault(); const b = e.target.querySelector('button'); if (b.disabled) return; b.disabled = true;
@@ -171,17 +200,17 @@ async function start() {
 const phone = () => navigator.standalone === true || /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) || matchMedia('(display-mode: standalone)').matches;
 let look = 0, left = 0;
 $('.top a').addEventListener('click', () => { look = Date.now(); });
-function lock() { if (!S) return; const t = S.access_token; setSession(null); D = null; open = null; tab = 'assistant'; place = ''; $('#t').value = ''; login('Tu as quitté l’appli. Reconnecte-toi.'); if (!busy) fetch(API + '/auth/v1/logout?scope=local', {method:'POST', keepalive:true, headers:{apikey:KEY, Authorization:'Bearer ' + t}}).catch(() => {}); }
+function lock() { if (!S) return; const t = S.access_token; setSession(null); D = null; open = null; tab = 'assistant'; place = ''; $('#t').value = ''; login(); if (!busy) fetch(API + '/auth/v1/logout?scope=local', {method:'POST', keepalive:true, headers:{apikey:KEY, Authorization:'Bearer ' + t}}).catch(() => {}); }
 const leave = () => { left = Date.now(); if (phone() && Date.now() - look > 3000) lock(); };
 addEventListener('pagehide', leave);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) leave();
-  else { if (phone() && left && Date.now() - left > 3e5) lock(); look = 0; update(); }
+  else { if (phone() && left && Date.now() - left > 3e5) lock(); look = 0; fresh().then(() => face(true)); }
 });
 // Prend la dernière version publiée sans attendre le cache de l'iPhone
-async function update() { if (S) return; try { const n = (await (await fetch(location.pathname, {cache:'reload'})).text()).match(/const V = '(\d+)'/)?.[1]; if (n && n !== V && !S && !$('#pass')?.value && sessionStorage.getItem('copo-maj') !== n) { sessionStorage.setItem('copo-maj', n); location.reload(); } } catch {} }
-update();
-setInterval(() => poll().catch(() => {}), 8000); document.addEventListener('visibilitychange', () => poll().catch(() => {})); start();
+async function update() { if (S) return; try { const n = (await (await fetch(location.pathname, {cache:'reload'})).text()).match(/const V = '(\d+)'/)?.[1]; if (n && n !== V && !S && !asking && !$('#pass')?.value && sessionStorage.getItem('copo-maj') !== n) { sessionStorage.setItem('copo-maj', n); location.reload(); await new Promise(() => {}); } } catch {} }
+const fresh = () => Promise.race([update(), new Promise(r => setTimeout(r, 1500))]);
+setInterval(() => poll().catch(() => {}), 8000); document.addEventListener('visibilitychange', () => poll().catch(() => {})); login(); fresh().then(() => face(true));
 }
 </script>
 </body>
