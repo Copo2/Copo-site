@@ -16,7 +16,7 @@ async function api(path, {method = 'GET', body, token, prefer} = {}) {
 const rpc = (name, body = {}) => api('/rest/v1/rpc/' + name, {method:'POST', body});
 // Réglages du site : complète les anciens enregistrements
 const MAIL = 'nils.vancaeneghem@losam.fr', LINKEDIN = 'https://www.linkedin.com/in/nils-van-caeneghem-347257198/';
-const tidy = d => ({nightUntil:0, pin:null, hidden:[], posts:[], art:'', ...d, buttons:d.buttons.map(b => b.url === 'mailto:nils.vancaeneghem@edu.em-lyon.com' ? {...b, url:'mailto:' + MAIL} : b)});
+const tidy = d => ({nightUntil:0, pin:null, hidden:[], posts:[], art:'', blocs:[], off:[], css:'', ...d, textes:d.textes || {}, buttons:d.buttons.map(b => b.url === 'mailto:nils.vancaeneghem@edu.em-lyon.com' ? {...b, url:'mailto:' + MAIL} : b)});
 // News : fil mis à jour par GitHub (branche actus), sinon copie du site
 const ROOT = new URL('.', document.currentScript.src).href;
 async function getNews() {
