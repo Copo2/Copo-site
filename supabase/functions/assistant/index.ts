@@ -7,7 +7,7 @@ const API = 'https://wnuaudprxkdwylxpsxgw.supabase.co';
 const KEY = 'sb_publishable_fylhiTNrsYp5whj8LDD3Sg_Q9lE_kII';
 const FIL = [API + '/functions/v1/news', 'https://raw.githubusercontent.com/Copo2/Copo-site/actus/journal.json'];
 const CORS = {'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'authorization, apikey, content-type', 'Access-Control-Allow-Methods':'POST, OPTIONS'};
-const THEMES = ['espace','drone','jeux','ia','cyber','serveurs','auto','climat','mobile','cinema','musique','scene','livre','pierre','photo','expo','ville','argent','code'];
+const THEMES = ['espace','drone','jeux','ia','cyber','serveurs','auto','climat','mobile','cinema','musique','scene','livre','pierre','photo','expo','ville','argent','code','sport','foot','rugby','basket','tennis','velo','course','ski','natation','boxe','f1'];
 // Le secret a été enregistré sous ce second nom dans Supabase
 const cleIA = () => (Deno.env.get('ANTHROPIC_API_KEY') || Deno.env.get('Anthropic API') || '').trim();
 const KEYS = ['page','textes','buttons','quizzes','posts','pin','hidden','art','blocs','off','css'];

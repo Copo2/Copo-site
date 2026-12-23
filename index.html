@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="L’actu tech et culture, un tableau par jour, et de quoi écrire à Nils Van Caeneghem.">
+<meta name="description" content="L’actu tech, culture et sport, un tableau et une recette par jour, et de quoi écrire à Nils Van Caeneghem.">
 <title>! par Nils Van Caeneghem</title>
 <link rel="icon" href="appli/icon.png"><link rel="apple-touch-icon" href="appli/icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +28,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.03em;line-height:1.05;text-wr
 .sl div{position:relative;z-index:1;padding:0 var(--p) 118px;max-width:1080px}.sl h2{font-size:clamp(28px,min(8.6vw,8.4svh),74px)}.sl .btn{margin-top:18px}.sl p{margin:0 0 10px;font-weight:600;font-size:15px}
 .dots{position:absolute;z-index:2;left:var(--p);bottom:80px;display:flex}.dots button{padding:16px 6px 16px 0}.dots i{display:block;width:30px;height:4px;background:#fff;opacity:.4}.dots [aria-current=true] i{opacity:1;width:54px}
 /* mur */
-.feed{padding:30px var(--p) 60px}.tabs{display:flex;gap:8px;margin-bottom:22px}.tabs button{min-height:50px;padding:0 22px;border-radius:99px;background:var(--g);font-weight:700;font-size:17px}.tabs [aria-pressed=true]{background:var(--k);color:#fff}
+.feed{padding:30px var(--p) 60px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.tabs button{min-height:50px;padding:0 17px;border-radius:99px;background:var(--g);font-weight:700;font-size:17px}.tabs [aria-pressed=true]{background:var(--k);color:#fff}
 .wall{display:grid;grid-template-columns:1fr 1fr;gap:26px 12px}.it{display:flex;flex-direction:column;gap:9px}
 .it span.f{display:block;overflow:hidden;aspect-ratio:1}.it .ph{transition:transform .6s cubic-bezier(.2,.7,.2,1)}.it:hover .ph{transform:scale(1.06)}
 .it h3{font-size:17px;line-height:1.18;letter-spacing:-.015em}.it .btn{align-self:flex-start}.it p{margin:0;white-space:pre-line}.meta{font-size:14px;color:var(--m);line-height:1.3}.meta em{font-style:normal;background:var(--k);color:#fff;padding:1px 6px;margin-right:6px}
@@ -38,6 +38,8 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.03em;line-height:1.05;text-wr
 /* tableau : la seule couleur */
 .art{background:var(--g);display:grid}.art img{width:100%;max-height:86svh;object-fit:contain;display:block;background:#dcdcdc}.art div{padding:26px var(--p) 44px}.art h2{font-size:clamp(34px,9vw,64px);margin:6px 0 12px}.art p{margin:0 0 6px;max-width:34em}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 24px;border-radius:99px;background:var(--k);color:#fff;font-weight:700;font-size:17px;line-height:1.2;transition:transform .15s}.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}.btn.w{background:#fff;color:var(--k)}.btn.s{min-height:44px;padding:8px 20px;font-size:16px}.art .btn{margin-top:18px}
+/* recette */
+.recette{display:grid;background:#fff}.recette>img{width:100%;aspect-ratio:4/3;max-height:70svh;object-fit:cover;display:block;background:#dcdcdc}.recette>div{padding:26px var(--p) 44px}.recette h2{font-size:clamp(34px,9vw,64px);margin:6px 0 12px}.recette p{margin:0 0 6px}.recette summary{list-style:none;cursor:pointer;margin-top:18px}.recette summary::-webkit-details-marker{display:none}.recette [open] summary{background:var(--g);color:var(--k)}.rec{display:grid;gap:26px;margin-top:26px}.rec h3{font-size:22px;margin-bottom:10px}.rec ul,.rec ol{margin:0;padding-left:1.25em}.rec li{margin-bottom:8px}
 /* blocs ajoutés depuis l'appli */
 .bloc{display:grid;border-top:1px solid var(--g)}.bloc>img{width:100%;height:min(60svh,480px);object-fit:cover;display:block}.bloc div{padding:40px var(--p)}.bloc h2{font-size:clamp(34px,9vw,64px)}.bloc p{max-width:36em;white-space:pre-line;margin:14px 0 0}.bloc .btn{margin-top:20px}
 /* contact */
@@ -47,6 +49,7 @@ form{display:grid;gap:8px;margin-top:16px}input,textarea{width:100%;border:0;bor
 .mini{grid-column:1/-1;margin:0;font-size:12px;line-height:1.45;color:#666;max-width:60em}.night .mini{color:#a8a8a8}
 /* barre */
 .dock{color:var(--k);position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;background:#fff;border-radius:99px;padding:6px;box-shadow:0 4px 26px #0005}.dock a{padding:0 16px;min-height:48px;display:flex;align-items:center;border-radius:99px;font-weight:700;font-size:16px}.dock .on{background:var(--g)}.dock .ic{display:flex;align-items:center;border-radius:99px;width:48px;padding:0;justify-content:center;background:var(--k);color:#fff}.dock .linkedin,.ways .linkedin{background:#0a66c2;color:#fff}.dock .mail,.ways .mail{background:#c5221f;color:#fff}.dock .message,.chat .btn{background:#1a7f37;color:#fff}.ways .contact{background:#6d3fc0;color:#fff}.ways .quiz{background:#b45309;color:#fff}.dock svg{width:22px;height:22px}svg{fill:currentColor}
+@media(max-width:560px){.dock .large{display:none}}
 body:has(form :is(input,textarea):focus) .dock{display:none}
 /* soirée */
 .night{background:var(--k);color:#fff}.soir{padding:calc(18px + env(safe-area-inset-top)) var(--p) 40px}.soir .logo{margin-bottom:26px}.soir .logo svg{fill:#fff}.soir h2{font-size:clamp(50px,15vw,130px);margin:26px 0 8px}.soir>p{margin:0 0 24px;font-size:19px}
@@ -57,7 +60,7 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;
 .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:var(--p)}.opts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .coin{width:min(62vw,290px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--k);font-size:44px;font-weight:700;letter-spacing:-.03em;box-shadow:inset 0 0 0 12px #c98a12}.play .coin{background:radial-gradient(circle at 35% 28%,#ffe9a3,#f3b72e 55%,#d9951a)}.play .sub{margin:0;font-size:19px;color:#c4c4c4;max-width:26em}.play .xl.md{font-size:clamp(30px,8.4vw,60px);line-height:1.12;max-width:17em}.ou{display:grid;gap:12px;width:min(100%,560px)}.play .ou .btn{min-height:84px;border-radius:24px;font-size:20px;text-wrap:balance}.ou i{font-style:normal;font-weight:700;color:#c4c4c4}.coin.spin{animation:sp .22s linear infinite}@keyframes sp{50%{transform:scaleX(.06)}}
 .cards{display:flex;gap:16px}.cards i{width:min(36vw,150px);aspect-ratio:5/7;border-radius:16px;background:#5b5b5b;border:7px solid #fff}.cards .Rouge{background:#e01b2f}.cards .Noir{background:#000}
-@media(min-width:900px){.bloc:has(img){grid-template-columns:1fr 1fr;align-items:center}.games{grid-template-columns:repeat(3,1fr)}.games button{height:300px}.logo svg{height:130px}.wall{grid-template-columns:repeat(4,1fr);gap:40px 20px}.it h3{font-size:20px}.more{width:auto}.art{grid-template-columns:1.5fr 1fr;align-items:end}.talk{grid-template-columns:1fr 1fr;gap:5vw}}
+@media(min-width:900px){.bloc:has(img){grid-template-columns:1fr 1fr;align-items:center}.games{grid-template-columns:repeat(3,1fr)}.games button{height:300px}.logo svg{height:130px}.wall{grid-template-columns:repeat(4,1fr);gap:40px 20px}.it h3{font-size:20px}.more{width:auto}.art{grid-template-columns:1.5fr 1fr;align-items:end}.recette{grid-template-columns:1fr 1.2fr;align-items:center}.recette>img{height:100%;min-height:460px}.rec{grid-template-columns:1fr 1.5fr}.talk{grid-template-columns:1fr 1fr;gap:5vw}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 [hidden]{display:none!important}
 </style>
@@ -67,6 +70,7 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;
 <main>
 <section class="feed" id="fil"><div class="tabs" id="tabs"></div><div class="wall" id="list"></div><button class="btn more" id="more" hidden>Voir plus de news</button></section>
 <section class="art" id="tableau"><img id="im" loading="lazy" alt=""><div><p id="tt">Le tableau du jour</p><h2 id="ti"></h2><p id="dd"></p><a class="btn" id="met" target="_blank" rel="noopener">Voir le tableau au Met</a></div></section>
+<section class="recette" id="recette"><img id="ri" loading="lazy" alt=""><div><p>La recette du jour</p><h2 id="rn"></h2><p id="rt"></p><details><summary class="btn">Voir la recette</summary><div class="rec"><div><h3>Ingrédients</h3><ul id="rl"></ul></div><div><h3>Préparation</h3><ol id="re"></ol></div></div></details></div></section>
 <div id="blocs"></div>
 </main></div>
 <main id="soir" class="soir" hidden><h1 class="logo" aria-label="!"><svg viewBox="0 0 30 100" aria-hidden="true"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg></h1><h2 id="st" hidden></h2><p id="ss" hidden></p><div class="games" id="games"></div></main>
@@ -77,6 +81,7 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;
 <script src="store.js"></script>
 <script src="photos.js"></script>
 <script src="tableaux.js"></script>
+<script src="recettes.js"></script>
 <script src="quizz.js"></script>
 <script src="soiree.js"></script>
 <script>
@@ -89,13 +94,18 @@ let C = tidy({page:{name:'Nils Van Caeneghem', intro:'Une idée, une question, u
 const kind = b => b.type === 'message' ? 'message' : /linkedin\.com/i.test(b.url || '') ? 'linkedin' : /^mailto:/i.test(b.url || '') ? 'mail' : b.type === 'link' ? '' : b.type;
 const live = () => C.buttons.filter(b => b.on && (b.type !== 'link' || safeUrl(b.url || '')) && (b.type !== 'quiz' || C.quizzes.some(q => q.id === b.quizId && q.questions.length)) && (b.type !== 'message' || !C.off.includes('messagerie')));
 const tag = (b, cls, inside, more = '') => b.type === 'link' ? `<a class="${cls}" href="${esc(safeUrl(b.url))}" ${/^http/i.test(b.url) ? 'target="_blank" rel="noopener noreferrer"' : ''} ${more}>${inside}</a>` : `<button class="${cls}" data-do="${esc(b.type)}" data-q="${esc(b.quizId || '')}" ${more}>${inside}</button>`;
+function recette(n) {
+  const r = RECETTES[Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5) % RECETTES.length]; if ($('#rn').textContent === r.nom) return;
+  $('#ri').src = `photos/r-${r.photo}.jpg`; $('#ri').alt = r.nom; $('#rn').textContent = r.nom; $('#rt').textContent = `${r.temps}, ${/^\d+$/.test(r.pour) ? `pour ${r.pour} personne${r.pour > 1 ? 's' : ''}` : r.pour}`;
+  $('#rl').replaceChildren(...r.ing.map(t => el('li', '', t))); $('#re').replaceChildren(...r.etapes.map(t => el('li', '', t)));
+}
 function settings() {
   const L = live(); $('#ways').innerHTML = L.filter(b => b.type !== 'message').map(b => tag(b, ('btn ' + kind(b)).trim(), (ICON[kind(b)] || '') + esc(b.label))).join('');
-  $('#dock').innerHTML = (night ? '<a href="#soir">Jeux</a>' : '<a href="#fil">News</a>' + (C.off.includes('tableau') ? '' : '<a href="#tableau">Tableau</a>')) + ['linkedin','mail','message'].map(k => L.find(b => kind(b) === k)).filter(Boolean).map(b => tag(b, 'ic ' + kind(b), ICON[kind(b)], `aria-label="${esc(b.label)}"`)).join('');
+  $('#dock').innerHTML = (night ? '<a href="#soir">Jeux</a>' : '<a href="#fil">News</a>' + (C.off.includes('tableau') ? '' : '<a href="#tableau">Tableau</a>') + (C.off.includes('recette') ? '' : '<a class="large" href="#recette">Recette</a>')) + ['linkedin','mail','message'].map(k => L.find(b => kind(b) === k)).filter(Boolean).map(b => tag(b, 'ic ' + kind(b), ICON[kind(b)], `aria-label="${esc(b.label)}"`)).join('');
   const n = new Date(), a = ART[C.art] || ART[Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5) % ART.length], src = 'https://images.metmuseum.org/CRDImages/' + a[1];
   if ($('#im').src !== src) $('#im').src = src; $('#im').alt = `${a[2]}, ${a[3]}`; $('#ti').textContent = a[2]; $('#dd').textContent = `${a[3]}. ${a[4]}`; $('#met').href = 'https://www.metmuseum.org/art/collection/search/' + a[0];
-  $('#hello').textContent = C.page.intro; const X = C.textes; $('#ct').textContent = X.contact || 'On se parle ?'; $('#tt').textContent = X.tableau || 'Le tableau du jour'; for (const [k, t] of [['#st', X.soiree], ['#ss', X.sousSoiree]]) { $(k).textContent = t || ''; $(k).hidden = !t; }
-  $('#tableau').hidden = C.off.includes('tableau'); $('#chat').hidden = C.off.includes('messagerie');
+  $('#hello').textContent = C.page.intro; const X = C.textes; $('#ct').textContent = X.contact || 'On se parle ?'; $('#ct').hidden = !!night; $('#tt').textContent = X.tableau || 'Le tableau du jour'; for (const [k, t] of [['#st', X.soiree], ['#ss', X.sousSoiree]]) { $(k).textContent = t || ''; $(k).hidden = !t; }
+  $('#tableau').hidden = C.off.includes('tableau'); $('#recette').hidden = C.off.includes('recette'); recette(n); $('#chat').hidden = C.off.includes('messagerie');
   $('#blocs').innerHTML = C.blocs.map(b => `<section class="bloc">${P[b.photo]?.length ? `<img src="photos/${P[b.photo][0]}" alt="" loading="lazy">` : ''}<div><h2>${esc(b.titre)}</h2>${b.texte ? `<p>${esc(b.texte)}</p>` : ''}${safeUrl(b.lien || '') ? `<a class="btn" href="${esc(safeUrl(b.lien))}" target="_blank" rel="noopener noreferrer">${esc(b.bouton || 'Ouvrir')}</a>` : ''}</div></section>`).join('');
   let st = $('#perso'); if (!st) { st = el('style'); st.id = 'perso'; document.head.append(st); } if (st.textContent !== C.css) st.textContent = C.css; if (night) party();
 }
@@ -104,24 +114,25 @@ async function config() { let c; try { c = tidy((await api('/rest/v1/config?sele
 // News
 P.serveurs ||= P.code;
 const THEMES = [['espace',/espace|fus[ée]e|spacex|nasa|satellite|\blune\b|plan[èe]te|ariane|astro/i],['drone',/drone/i],['jeux',/jeux? vid|playstation|xbox|nintendo|switch|steam|gaming|manette/i],['ia',/\bIA\b|openai|chatgpt|claude|anthropic|gemini|mistral|kimi|robot|intelligence artificielle/i],['cyber',/cyber|pirat|hack|faille|fuite|surveillance|vid[ée]oprotection|mot de passe/i],['serveurs',/data ?cent|serveur|cloud|r[ée]seau|fibre|\bbox\b|internet/i],['auto',/tesla|voiture|auto(?!r)|v[ée]hicule|borne|conduite|\bFSD\b/i],['climat',/climat|ni[ñn]o|m[ée]t[ée]o|oc[ée]an|temp[êe]te|chaleur/i],['mobile',/iphone|android|smartphone|samsung|apple|application|whatsapp|instagram|tiktok|r[ée]seaux sociaux/i],['cinema',/film|cin[ée]ma|s[ée]rie|netflix|spielberg|rocky|acteur|actrice|r[ée]alisat|streaming/i],['musique',/musique|concert|album|chant|rap\b|festival|op[ée]ra/i],['scene',/th[ée][âa]tre|danse|sc[èe]ne|com[ée]di/i],['livre',/\blivre|\bromans?\b|saga|[ée]crivain|litt[ée]r|bd\b|manga|po[èe]/i],['pierre',/arch[ée]olog|\bantiqu|mosa[ïi]que|gr[èe]ce|\bromain|[ée]gypt|ch[âa]teau|cath[ée]drale|patrimoine/i],['photo',/photo/i],['expo',/expo|mus[ée]e|peint|artiste|tableau|sculpt|galerie|\bart\b/i],['ville',/paris|ville|architect/i],['argent',/google|microsoft|amazon|meta\b|milliard|rachat|bourse|europe|amende|entreprise/i]];
+const SPORTS = [['rugby',/rugby|top 14|xv de france|\bffr\b/i],['basket',/basket|\bnba\b|wembanyama|euroligue/i],['tennis',/tennis|roland|wimbledon|\batp\b|\bwta\b|djokovic|alcaraz|sinner/i],['velo',/cyclis|v[ée]lo\b|tour de france|pogacar|vingegaard|giro/i],['ski',/\bski|biathlon|snowboard|slalom/i],['natation',/natation|nageu|marchand\b|piscine/i],['boxe',/box[eé]|\bufc\b|\bmma\b|judo/i],['f1',/\bf1\b|formule 1|grand prix|motogp|verstappen/i],['course',/marathon|athl[ée]tisme|\btrail\b|sprint/i],['foot',/foot|ligue [12]|coupe de france|mercato|\bpsg\b|\bol\b|\bom\b|bleus|mbapp|premier league|\bliga\b|real madrid|bar[çc]a|but(eur|s)?\b|entra[îi]neur/i]];
 let used = new Set(), given = new Map();
 function photo(x) {
   if (given.has(x.link)) return given.get(x.link);
-  const hit = THEMES.find(([k, r]) => P[k]?.length && r.test(x.title)), order = [...(hit ? [hit[0]] : []), ...(x.k === 'tech' ? ['code','argent','mobile'] : ['expo','ville','scene','livre'])];
+  const hit = (x.k === 'sport' ? SPORTS : THEMES).find(([k, r]) => P[k]?.length && r.test(x.k === 'sport' ? x.title + ' ' + x.link : x.title)), order = [...(hit ? [hit[0]] : []), ...(x.k === 'sport' ? ['sport'] : x.k === 'tech' ? ['code','argent','mobile'] : ['expo','ville','scene','livre'])];
   const pool = order.flatMap(k => P[k] || []), c = 'photos/' + (pool.find(p => !used.has('photos/' + p)) || pool[given.size % pool.length]); used.add(c); given.set(x.link, c); return c;
 }
 const seen = localStorage.getItem('nils-vu') || ''; let D = null, next = null, tab = 'tout', max = 11, fresh = new Set();
 const ago = t => { const m = Math.max(0, Math.floor((Date.now() - new Date(t)) / 6e4)); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.floor(m / 60)} h` : m < 2880 ? 'hier' : `il y a ${Math.floor(m / 1440)} jours`; };
-const feed = d => ['tech','culture'].flatMap(k => d[k].map(x => ({...x, k}))).filter((x, i, a) => a.findIndex(y => y.link === x.link) === i);
+const feed = d => ['tech','culture','sport'].flatMap(k => (d[k] || []).map(x => ({...x, k}))).filter((x, i, a) => a.findIndex(y => y.link === x.link) === i);
 const all = d => [...C.posts.map(p => ({...p, k:'nils', source:'Nils', url:safeUrl(p.link || ''), link:'post:' + p.id})), ...feed(d)].filter(x => !C.hidden.includes(x.link) && !C.off.includes(x.k)).sort((x, y) => new Date(y.at) - new Date(x.at));
 const card = (x, cls, inside) => { const u = x.k === 'nils' ? x.url : safeUrl(x.link); return u ? `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${inside}</a>` : `<div class="${cls}">${inside}</div>`; };
 const read = (x, cls) => x.k !== 'nils' || x.url ? `<span class="btn ${cls}">Lire l’article</span>` : '';
 const img = (x, lazy) => `<img class="ph" src="${photo(x)}" alt=""${lazy ? ' loading="lazy"' : ''}>`;
 function draw(keep) {
   if (!D) return; const L = all(D), pin = C.pin && (L.find(x => x.link === C.pin.link) || (!C.pin.link.startsWith('post:') && C.pin));
-  const te = L.filter(x => x.k === 'tech'), cu = L.filter(x => x.k !== 'tech'), top = [pin, te[0], cu[0], te[1], cu[1], te[2]].filter((x, i, a) => x && a.findIndex(y => y && y.link === x.link) === i).slice(0, 5);
+  const te = L.filter(x => x.k === 'tech'), cu = L.filter(x => x.k !== 'tech' && x.k !== 'sport'), sp = L.filter(x => x.k === 'sport'), top = [pin, te[0], sp[0], cu[0], te[1], cu[1], te[2]].filter((x, i, a) => x && a.findIndex(y => y && y.link === x.link) === i).slice(0, 5);
   if (!keep) { $('#lead').innerHTML = top.map((x, i) => card(x, 'sl', `${img(x, i)}<div><p>${esc(x.source)}, ${ago(x.at)}</p><h2>${esc(x.title)}</h2>${read(x, 'w')}</div>`)).join(''); $('#dots').innerHTML = top.map((x, i) => `<button data-s="${i}" aria-label="Info ${i + 1}" aria-current="${!i}"><i></i></button>`).join(''); $('#lead').scrollLeft = 0; }
-  $('#tabs').innerHTML = [['tout','Tout'],['tech','Tech'],['culture','Culture'],...(C.posts.length ? [['nils','Nils']] : [])].filter(([k]) => !C.off.includes(k)).map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === tab}">${t}</button>`).join('');
+  $('#tabs').innerHTML = [['tout','Tout'],['tech','Tech'],['culture','Culture'],['sport','Sport'],...(C.posts.length ? [['nils','Nils']] : [])].filter(([k]) => !C.off.includes(k) && (k !== 'sport' || L.some(x => x.k === k))).map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === tab}">${t}</button>`).join('');
   const R = L.filter(x => tab === 'tout' ? !top.some(y => y.link === x.link) : x.k === tab);
   $('#list').innerHTML = R.slice(0, max).map(x => card(x, 'it', `<span class="f">${img(x, 1)}</span><h3>${esc(x.title)}</h3>${x.text ? `<p>${esc(x.text)}</p>` : ''}<span class="meta">${fresh.has(x.link) || seen && new Date(x.at) > new Date(seen) ? '<em>Nouveau</em>' : ''}${esc(x.source)}, ${ago(x.at)}</span>${read(x, 's')}`)).join('');
   $('#more').hidden = R.length <= max; stamp();
@@ -188,7 +199,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-do]'
   if (t === 'message') { $('#chat').scrollIntoView({block:'center'}); setTimeout(() => $('#t').focus({preventScroll:true}), 450); }
   if (t === 'contact') contact(C);
   if (t === 'quiz') b.dataset.q === 'q1' && night ? soiree() : quiz(b.dataset.q === 'q1' ? quizzDuJour() : structuredClone(C.quizzes.find(q => q.id === b.dataset.q))); });
-const secs = ['fil','tableau']; addEventListener('scroll', () => { if (night) return; const k = secs.filter(s => !$('#' + s).hidden && $('#' + s).getBoundingClientRect().top < innerHeight * .45).pop(), out = $('#contact').getBoundingClientRect().top < innerHeight * .45; document.querySelectorAll('.dock a:not(.ic)').forEach(l => l.classList.toggle('on', !out && l.hash === '#' + k)); }, {passive:true});
+const secs = ['fil','tableau','recette']; addEventListener('scroll', () => { if (night) return; const k = secs.filter(s => !$('#' + s).hidden && $('#' + s).getBoundingClientRect().top < innerHeight * .45).pop(), out = $('#contact').getBoundingClientRect().top < innerHeight * .45; document.querySelectorAll('.dock a:not(.ic)').forEach(l => l.classList.toggle('on', !out && l.hash === '#' + k)); }, {passive:true});
 // Messagerie interne
 const box = $('#chat'), id = () => localStorage.getItem('copo-thread'); let T = [];
 function chat() {

@@ -22,6 +22,6 @@ const ROOT = new URL('.', document.currentScript.src).href;
 async function getNews(live) {
   const urls = [ROOT + 'journal.json']; if (location.hostname.endsWith('github.io')) urls.unshift('https://raw.githubusercontent.com/Copo2/Copo-site/actus/journal.json');
   if (live) urls.unshift(API + '/functions/v1/news');
-  for (const u of urls) try { const r = await fetch(u, {cache:live ? 'default' : 'no-cache', signal:AbortSignal.timeout(15000)}); if (r.ok) { const d = await r.json(); if (d.tech.length + d.culture.length) return d; } } catch {}
+  for (const u of urls) try { const r = await fetch(u, {cache:live ? 'default' : 'no-cache', signal:AbortSignal.timeout(15000)}); if (r.ok) { const d = await r.json(); d.sport ||= []; if (d.tech.length + d.culture.length + d.sport.length) return d; } } catch {}
   return null;
 }
