@@ -44,6 +44,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.03em;line-height:1.05;text-wr
 .talk{padding:52px var(--p) calc(120px + env(safe-area-inset-bottom));display:grid;gap:28px}.talk h2{font-size:clamp(44px,12vw,92px)}.ways{display:grid;gap:10px;margin:22px 0}.ways .btn{width:100%;min-height:62px;font-size:19px;justify-content:flex-start;overflow-wrap:anywhere;text-align:left}.ways svg{flex:none;width:24px;height:24px}
 .chat{background:var(--g);padding:18px;border-radius:26px}.b{max-width:86%;width:fit-content;border-radius:18px;padding:11px 15px;margin:0 0 9px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere}.b.v{background:var(--k);color:#fff;margin-left:auto}
 form{display:grid;gap:8px;margin-top:16px}input,textarea{width:100%;border:0;border-radius:16px;background:#fff;padding:14px 16px}textarea{min-height:92px;resize:vertical;display:block}::placeholder{color:var(--m);opacity:1}form .btn{width:100%}form p{margin:0;font-weight:600}form small,.note{font-size:14px;line-height:1.4;color:#555}
+.mini{grid-column:1/-1;margin:0;font-size:12px;line-height:1.45;color:#666;max-width:60em}.night .mini{color:#a8a8a8}
 /* barre */
 .dock{color:var(--k);position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;background:#fff;border-radius:99px;padding:6px;box-shadow:0 4px 26px #0005}.dock a{padding:0 16px;min-height:48px;display:flex;align-items:center;border-radius:99px;font-weight:700;font-size:16px}.dock .on{background:var(--g)}.dock .ic{display:flex;align-items:center;border-radius:99px;width:48px;padding:0;justify-content:center;background:var(--k);color:#fff}.dock .linkedin,.ways .linkedin{background:#0a66c2;color:#fff}.dock .mail,.ways .mail{background:#c5221f;color:#fff}.dock .message,.chat .btn{background:#1a7f37;color:#fff}.ways .contact{background:#6d3fc0;color:#fff}.ways .quiz{background:#b45309;color:#fff}.dock svg{width:22px;height:22px}svg{fill:currentColor}
 body:has(form :is(input,textarea):focus) .dock{display:none}
@@ -69,7 +70,7 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;
 <div id="blocs"></div>
 </main></div>
 <main id="soir" class="soir" hidden><h1 class="logo" aria-label="!"><svg viewBox="0 0 30 100" aria-hidden="true"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg></h1><h2 id="st" hidden></h2><p id="ss" hidden></p><div class="games" id="games"></div></main>
-<section class="talk" id="contact"><div><h2 id="ct">On se parle ?</h2><div class="ways" id="ways"></div></div><div class="chat" id="chat"></div></section>
+<section class="talk" id="contact"><div><h2 id="ct">On se parle ?</h2><div class="ways" id="ways"></div></div><div class="chat" id="chat"></div><p class="mini">Ton nom, ton contact, tes messages et tes scores ne sont lus que par Nils, pour te répondre et suivre les jeux. Ils sont hébergés en Europe et supprimés sur simple demande.</p></section>
 <nav class="dock" id="dock" aria-label="Rubriques et contact"></nav>
 <button class="fresh" id="fresh" hidden></button>
 <dialog id="dlg"><button class="btn w s x" id="quit">Fermer</button><div class="play" id="play"></div></dialog>
