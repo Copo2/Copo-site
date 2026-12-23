@@ -8,7 +8,9 @@
 <link rel="icon" href="appli/icon.png"><link rel="apple-touch-icon" href="appli/journal.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="!"><meta name="theme-color" content="#0b0b0b">
 <script>
 // Deux applis à télécharger, le journal et la soirée : chacune a son nom, son icône et son adresse
-function habille(soir) { const q = s => document.querySelector(s), f = soir ? 'soiree.webmanifest' : 'manifest.webmanifest'; if (q('link[rel=manifest]').getAttribute('href') === f) return false; q('link[rel=manifest]').remove(); const l = document.createElement('link'); l.rel = 'manifest'; l.href = f; document.head.append(l); q('link[rel=apple-touch-icon]').href = soir ? 'appli/soiree.png' : 'appli/journal.png'; q('meta[name=apple-mobile-web-app-title]').content = soir ? '! Soirée' : '!'; return true; }
+// Sur iPhone, l'appli installée ne voit pas la mémoire de Safari : la fiche d'installation lui passe la conversation
+function fiche(soir) { let k = ''; try { if (/iphone|ipad|ipod/i.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) k = localStorage.getItem('copo-thread') || ''; } catch {} return k && !navigator.standalone ? `https://wnuaudprxkdwylxpsxgw.supabase.co/functions/v1/news?fiche=${soir ? 'soiree' : 'journal'}&fil=${k}` : soir ? 'soiree.webmanifest' : 'manifest.webmanifest'; }
+function habille(soir) { const q = s => document.querySelector(s), f = fiche(soir); if (q('link[rel=manifest]').getAttribute('href') === f) return false; q('link[rel=manifest]').remove(); const l = document.createElement('link'); l.rel = 'manifest'; l.href = f; document.head.append(l); q('link[rel=apple-touch-icon]').href = soir ? 'appli/soiree.png' : 'appli/journal.png'; q('meta[name=apple-mobile-web-app-title]').content = soir ? '! Soirée' : '!'; return true; }
 if (new URLSearchParams(location.search).has('soiree')) habille(true);
 </script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,6 +121,8 @@ let C = tidy({page:{name:'Nils Van Caeneghem', intro:'Une idée, une question, u
 const APERCU = new URLSearchParams(location.search).has('apercu') && parent !== window; let force = null, recu = false;
 // Ouvert depuis l'icône : l'appli garde la version téléchargée, journal ou soirée, quel que soit le mode du site
 const INSTALLE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, ICI = new URLSearchParams(location.search);
+// Conversation commencée dans Safari : l'appli la reprend. Uniquement depuis l'icône, jamais depuis un lien reçu.
+{ const k = /^#fil=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.exec(location.hash)?.[1]; if (k) { try { if (INSTALLE && !APERCU && !localStorage.getItem('copo-thread')) localStorage.setItem('copo-thread', k); } catch {} history.replaceState(null, '', location.pathname + location.search); } }
 if (!APERCU && INSTALLE) { let v = ICI.has('soiree') ? 'soiree' : ICI.has('journal') ? 'journal' : ''; try { if (v) sessionStorage.setItem('copo-version', v); else v = sessionStorage.getItem('copo-version'); } catch {} force = v === 'soiree' || (ICI.has('bingo') ? null : false); }
 const kind = b => b.type === 'message' ? 'message' : /linkedin\.com/i.test(b.url || '') ? 'linkedin' : /^mailto:/i.test(b.url || '') ? 'mail' : b.type === 'link' ? '' : b.type;
 const live = () => C.buttons.filter(b => b.on && (b.type !== 'link' || safeUrl(b.url || '')) && (b.type !== 'quiz' || C.quizzes.some(q => q.id === b.quizId && q.questions.length)) && (b.type !== 'message' || !C.off.includes('messagerie')));
@@ -333,7 +337,7 @@ const PEUT = 'serviceWorker' in navigator && 'PushManager' in window && 'Notific
 const etatNotif = async () => { sonne = PEUT && Notification.permission === 'granted' && !!(await abonne()) && localStorage.getItem('copo-notif') === id(); prev(); };
 function prev() {
   const z = $('#prev'); if (!z || APERCU) return; const p = x => el('small', '', x), bt = (x, c, f) => { const b = B(x, c, f); b.type = 'button'; return b; };
-  if (IOS && !INSTALLE) { const b = bt('Télécharger l’appli', '', null); b.dataset.installe = ''; b.onclick = null; return z.replaceChildren(...(T.length ? [] : [p('Pour recevoir une notif quand je réponds, écris-moi depuis l’appli.'), b])); }
+  if (IOS && !INSTALLE) { const b = bt('Télécharger l’appli', '', null); b.dataset.installe = ''; b.onclick = null; return z.replaceChildren(p(T.length ? 'Pour recevoir une notif quand je réponds, télécharge l’appli : ta conversation te suit.' : 'Pour recevoir une notif quand je réponds, écris-moi depuis l’appli.'), b); }
   if (!PEUT || !T.length) return z.replaceChildren();
   if (Notification.permission === 'denied') return z.replaceChildren(p('Les notifs sont bloquées pour ce site. Tu peux les autoriser dans les réglages de ton téléphone ou de ton navigateur.'));
   if (sonne) return z.replaceChildren(p('Tu recevras une notif quand je réponds.'), bt('Couper', '', async e => { e.target.disabled = true; try { const a = await abonne(); if (a) { await poste({action:'retirer', endpoint:a.endpoint}); await a.unsubscribe(); } localStorage.setItem('copo-notif', 'non'); essai = ''; } catch { essai = 'Ça n’a pas marché. Réessaie dans un instant.'; } etatNotif(); }));
@@ -362,7 +366,7 @@ function chat() {
 }
 async function sync() { if (APERCU || !id() || document.hidden) return; const k = id(), m = await rpc('read_thread', {p_thread:k}); if (k !== id() || JSON.stringify(m) === JSON.stringify(T)) return; if (!m.length) localStorage.removeItem('copo-thread'); T = m; chat(); }
 box.addEventListener('submit', async e => { e.preventDefault(); const b = box.querySelector('button'), text = $('#t').value.trim(); if (!text || b.disabled) return; if (APERCU) { $('#e').textContent = 'C’est un aperçu : le message ne part pas.'; return; } b.disabled = true; const accord = propose();
-  try { localStorage.setItem('copo-thread', await rpc('send_message', {p_text:text, p_name:$('#n')?.value.trim() || '', p_contact:$('#c')?.value.trim() || '', p_thread:id()})); $('#t').value = ''; T = [...T, {me:false, text, at:new Date().toISOString()}]; chat(); if (accord) previens(accord); }
+  try { localStorage.setItem('copo-thread', await rpc('send_message', {p_text:text, p_name:$('#n')?.value.trim() || '', p_contact:$('#c')?.value.trim() || '', p_thread:id()})); $('#t').value = ''; T = [...T, {me:false, text, at:new Date().toISOString()}]; chat(); if (accord) previens(accord); if (!INSTALLE && habille(night)) pose = null; }
   catch (x) { $('#e').textContent = /^trop/.test(x.message) ? 'Trop d’envois à la fois. Réessaie dans une minute.' : 'Le message n’est pas parti. Vérifie ta connexion et réessaie.'; b.disabled = false; } });
 if (APERCU) {
   document.documentElement.classList.add('apercu');

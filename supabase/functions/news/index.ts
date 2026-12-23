@@ -1,5 +1,5 @@
 // News du site : lit les flux publics quand quelqu'un ouvre la page, au plus une fois toutes les 10 minutes.
-// Même format que journal.json. Gère aussi les notifs : inscription d'un visiteur et envoi du jour, une seule fois, à 18 h.
+// Même format que journal.json. Gère aussi les notifs : un message prévient le propriétaire, une réponse prévient la personne qui a écrit.
 const CORS = {'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'authorization, apikey, content-type', 'Access-Control-Allow-Methods':'GET, POST, OPTIONS'};
 // Grandes news : la une des médias généralistes. Un sujet compte s'il est repris par plusieurs d'entre eux.
 // L'ordre est celui de préférence pour l'article montré, en commençant par ceux en accès libre.
@@ -118,11 +118,18 @@ async function demande(b: any, req: Request) {
   const ok = await envoie(a, {titre:'C’est activé !', texte:proprio ? 'Tu recevras une notif à chaque message.' : 'Tu recevras une notif à chaque réponse.', page}).catch(() => false); if (!ok) await base(ici, 'DELETE', undefined, 'return=minimal');
   return ok ? rend({ok:true}) : rend({erreur:'envoi'}, 502);
 }
+// Fiche d'installation pour iPhone : l'appli y garde sa propre mémoire, sans celle de Safari. L'adresse de départ lui passe donc la conversation.
+// Après le #, l'identifiant n'est jamais envoyé à l'hébergeur du site.
+function fiche(q: string, fil: string) {
+  const s = q === 'soiree', c = s ? '#0b0b0b' : '#ffffff';
+  return {id:s ? 'soiree' : 'journal', name:s ? '! Soirée' : '!', short_name:s ? '! Soirée' : '!', lang:'fr', start_url:SITE + (s ? '?soiree' : '?journal') + (UUID.test(fil) ? '#fil=' + fil : ''), scope:SITE, display:'standalone', background_color:c, theme_color:'#0b0b0b', icons:[{src:SITE + (s ? 'appli/soiree.png' : 'appli/journal.png'), sizes:'512x512', type:'image/png'}]};
+}
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', {headers:CORS});
   try {
     if (req.method === 'POST') { const t = await req.text(); return t.length > 5000 ? rend({erreur:'demande'}, 413) : await demande(JSON.parse(t), req); }
-    if (new URL(req.url).searchParams.has('cle')) return rend({cle:(await mesCles()).publicKey});
+    const q = new URL(req.url).searchParams; if (q.has('fiche')) return rend(fiche(q.get('fiche')!, q.get('fil') || ''));
+    if (q.has('cle')) return rend({cle:(await mesCles()).publicKey});
   } catch (e) { console.error(String(e)); return rend({erreur:e instanceof SyntaxError ? 'demande' : 'serveur'}, e instanceof SyntaxError ? 400 : 500); }
   await journal();
   return new Response(JSON.stringify(last ?? {erreur:'flux'}), {status:last ? 200 : 502, headers:{...CORS, 'Content-Type':'application/json; charset=utf-8', 'Cache-Control':last ? 'public, max-age=120' : 'no-store'}});
