@@ -51,12 +51,12 @@ function clean(key: string, v: any, data: any, news: any[]) {
     const o = {id:id(b?.id), titre:str(b?.titre, 90, 'Le titre du bloc', true), texte:str(b.texte, 900, 'Le texte du bloc'), photo:b.photo || '', lien:link(b.lien, 'Le lien du bloc'), bouton:str(b.bouton, 40, 'Le bouton du bloc')};
     return o;
   });
-  if (key === 'off') return list(v, 4, 'Les rubriques').map(x => { need(['tableau','messagerie','tech','culture'].includes(x), 'Rubrique inconnue'); return x; });
+  if (key === 'off') return list(v, 6, 'Les rubriques').map(x => { need(['tableau','recette','messagerie','tech','culture','sport'].includes(x), 'Rubrique inconnue'); return x; });
   if (key === 'css') { const s = str(v, 6000, 'Le style'); need(!/@import|url\s*\(|<|\\/i.test(s), 'Le style ne peut pas contenir @import, url(), < ni \\'); return s; }
   throw new Error('Réglage inconnu : ' + key);
 }
 
-const RULES = `Tu es l'assistant du site personnel de Nils Van Caeneghem, un site d'actualité tech et culture dont le logo est « ! ». Tu parles avec Nils, le propriétaire, depuis son téléphone. Tu appliques ses demandes sur le site avec tes outils. Chaque modification est en ligne en 15 secondes, et Nils peut l'annuler d'un bouton.
+const RULES = `Tu es l'assistant du site personnel de Nils Van Caeneghem, un site d'actualité tech, culture et sport dont le logo est « ! ». Tu parles avec Nils, le propriétaire, depuis son téléphone. Tu appliques ses demandes sur le site avec tes outils. Chaque modification est en ligne en 15 secondes, et Nils peut l'annuler d'un bouton.
 
 Réponds en français, en le tutoyant, en une ou deux phrases courtes, sans mise en forme ni termes techniques. Quand la demande est claire, fais-la directement. S'il manque une information que toi seul ne peux pas connaître (une adresse, une date, un choix de contenu), pose une seule question. Pour un texte ou un quiz, écris le contenu toi-même. N'invente jamais un lien ni un fait sur Nils. Ne dis qu'une chose est faite que si l'outil a confirmé.
 
@@ -70,8 +70,8 @@ Réglages modifiables avec modifier_site. Chaque changement remplace toute la va
 - hidden : liens des news masquées.
 - art : tableau du jour. "" = automatique, sinon 0 à 9 : 0 à 9 suit l'ordre de la liste des tableaux donnée plus bas.
 - blocs : [{id, titre, texte, photo, lien, bouton}], rubriques libres affichées après le tableau. photo est un thème : ${THEMES.join(', ')}.
-- off : rubriques cachées parmi tableau, messagerie, tech, culture.
-- css : feuille de style ajoutée au site. Variables sur :root : --k (noir, boutons et texte), --g (gris clair), --m (gris du texte secondaire). body = fond et texte. Sélecteurs : .hero (une), .sl h2 (grand titre), .logo svg (logo, fill), .feed, .tabs button, .wall (grille), .it (carte), .it h3, .art (tableau), .bloc, .talk (contact), .chat, .btn, .dock (barre du bas), .night (body en soirée). Garde un contraste lisible et un site utilisable sur téléphone.
+- off : rubriques cachées parmi tableau, recette (la recette du jour, automatique), messagerie, tech, culture, sport.
+- css : feuille de style ajoutée au site. Variables sur :root : --k (noir, boutons et texte), --g (gris clair), --m (gris du texte secondaire). body = fond et texte. Sélecteurs : .hero (une), .sl h2 (grand titre), .logo svg (logo, fill), .feed, .tabs button, .wall (grille), .it (carte), .it h3, .art (tableau), .recette, .bloc, .talk (contact), .chat, .btn, .dock (barre du bas), .night (body en soirée). Garde un contraste lisible et un site utilisable sur téléphone.
 
 Pour passer en mode soirée ou pro, utilise changer_mode. Le mode choisi reste jusqu'à ce que Nils le change.
 Tu ne peux pas lire les messages privés, envoyer de message, importer une photo, ni programmer une nouvelle fonction. Dans ce cas, dis-le simplement et propose ce qui s'en approche.
@@ -106,7 +106,7 @@ async function handle(req: Request) {
   const before = (await db('config?select=data&id=eq.1'))[0].data;
   let data = {textes:{}, posts:[], pin:null, hidden:[], art:'', blocs:[], off:[], css:'', nightUntil:0, ...before};
   let news: any[] = [];
-  for (const u of FIL) try { const n = await fetch(u, {signal:AbortSignal.timeout(10000)}).then(r => r.json()); news = ['tech','culture'].flatMap(k => n[k].map((x: any) => ({...x, k}))); if (news.length) break; } catch { /* source suivante */ }
+  for (const u of FIL) try { const n = await fetch(u, {signal:AbortSignal.timeout(10000)}).then(r => r.json()); news = ['tech','culture','sport'].flatMap(k => (n[k] || []).map((x: any) => ({...x, k}))); if (news.length) break; } catch { /* source suivante */ }
   const done: string[] = [];
   const save = async (next: any, what: string) => { const r = await db('config?id=eq.1', {method:'PATCH', body:{data:next}}); need(r.length, 'La base a refusé'); data = next; done.push(what); };
   async function run(name: string, input: any) {

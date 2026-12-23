@@ -5,7 +5,8 @@ import concurrent.futures as cf, datetime as dt, email.utils, html, json, pathli
 import xml.etree.ElementTree as ET
 FEEDS = {
     'tech': [('Next', 'https://next.ink/feed/'), ('Le Monde', 'https://www.lemonde.fr/pixels/rss_full.xml'), ('Numerama', 'https://www.numerama.com/feed/')],
-    'culture': [('Le Monde', 'https://www.lemonde.fr/culture/rss_full.xml'), ('Beaux Arts', 'https://www.beauxarts.com/feed/'), ('Connaissance des Arts', 'https://www.connaissancedesarts.com/feed/')]}
+    'culture': [('Le Monde', 'https://www.lemonde.fr/culture/rss_full.xml'), ('Beaux Arts', 'https://www.beauxarts.com/feed/'), ('Connaissance des Arts', 'https://www.connaissancedesarts.com/feed/')],
+    'sport': [('L’Équipe', 'https://dwh.lequipe.fr/api/edito/rss?path=/'), ('RMC Sport', 'https://rmcsport.bfmtv.com/rss/fil-sport/'), ('20 Minutes', 'https://www.20minutes.fr/feeds/rss-sport.xml')]}
 SKIP = re.compile(r'promo|bon plan|soldes|black friday|code réduction|\d\s?€|en direct', re.I)
 NOW = dt.datetime.now(dt.timezone.utc)
 
@@ -35,7 +36,7 @@ with cf.ThreadPoolExecutor(6) as ex:
         lists = list(ex.map(read, feeds))
         # Une source après l'autre, pour varier
         data[section] = [l[i] for i in range(5) for l in lists if i < len(l)][:12]
-if not data['tech'] and not data['culture']: raise SystemExit('Aucun flux disponible : édition précédente conservée.')
+if not data['tech'] and not data['culture'] and not data['sport']: raise SystemExit('Aucun flux disponible : édition précédente conservée.')
 out = pathlib.Path(sys.argv[1]); tmp = out.with_suffix('.tmp')
 tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding='utf-8'); tmp.replace(out)
 print({k: len(v) for k, v in data.items() if k != 'at'})

@@ -3,7 +3,8 @@
 const CORS = {'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'authorization, apikey, content-type', 'Access-Control-Allow-Methods':'GET, OPTIONS'};
 const FEEDS: Record<string, [string, string][]> = {
   tech:[['Next','https://next.ink/feed/'],['Le Monde','https://www.lemonde.fr/pixels/rss_full.xml'],['Numerama','https://www.numerama.com/feed/']],
-  culture:[['Le Monde','https://www.lemonde.fr/culture/rss_full.xml'],['Beaux Arts','https://www.beauxarts.com/feed/'],['Connaissance des Arts','https://www.connaissancedesarts.com/feed/']]};
+  culture:[['Le Monde','https://www.lemonde.fr/culture/rss_full.xml'],['Beaux Arts','https://www.beauxarts.com/feed/'],['Connaissance des Arts','https://www.connaissancedesarts.com/feed/']],
+  sport:[['L’Équipe','https://dwh.lequipe.fr/api/edito/rss?path=/'],['RMC Sport','https://rmcsport.bfmtv.com/rss/fil-sport/'],['20 Minutes','https://www.20minutes.fr/feeds/rss-sport.xml']]};
 const SKIP = /promo|bon plan|soldes|black friday|code réduction|\d\s?€|en direct/i;
 const NAMED: Record<string, string> = {amp:'&', lt:'<', gt:'>', quot:'"', apos:"'", nbsp:' ', laquo:'«', raquo:'»', rsquo:'’', lsquo:'‘', ldquo:'“', rdquo:'”', hellip:'…', ndash:'–', mdash:'—', eacute:'é', egrave:'è', agrave:'à', ccedil:'ç'};
 const decode = (s: string) => s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (m, e) => { if (e[0] !== '#') return NAMED[e] ?? m; const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m; });
@@ -26,7 +27,7 @@ let last: any = null, running: Promise<any> | null = null;
 async function refresh() {
   const data: any = {at:new Date().toISOString()};
   await Promise.all(Object.entries(FEEDS).map(async ([k, feeds]) => { const L = await Promise.all(feeds.map(read)); data[k] = [0,1,2,3,4].flatMap(i => L.flatMap(l => l[i] ? [l[i]] : [])).slice(0, 12); }));
-  if (data.tech.length + data.culture.length) last = data;
+  if (data.tech.length + data.culture.length + data.sport.length) last = data;
   return last;
 }
 Deno.serve(async (req: Request) => {
