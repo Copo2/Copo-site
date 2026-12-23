@@ -53,8 +53,10 @@ nav{flex:none;display:flex;gap:8px;max-width:none;padding:6px max(16px,calc(50vw
 const $ = s => document.querySelector(s), app = $('#app');
 let tab = 'assistant', open = null, archives = false, D = null, S = null, refreshing = null, busy = false;
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-S = read('copo-session'); let talk = read('copo-assistant') || [];
-const setSession = s => { S = s && {access_token:s.access_token, refresh_token:s.refresh_token, expires_at:s.expires_at}; S ? localStorage.setItem('copo-session', JSON.stringify(S)) : localStorage.removeItem('copo-session'); };
+// Session gardée seulement tant que l'appli est ouverte : la fermer déconnecte
+localStorage.removeItem('copo-session'); try { S = JSON.parse(sessionStorage.getItem('copo-session')); } catch {}
+let talk = read('copo-assistant') || [];
+const setSession = s => { S = s && {access_token:s.access_token, refresh_token:s.refresh_token, expires_at:s.expires_at}; S ? sessionStorage.setItem('copo-session', JSON.stringify(S)) : sessionStorage.removeItem('copo-session'); };
 const keep = () => { talk = talk.slice(-40); talk.forEach((m, i) => { if (i < talk.length - 6) delete m.undo; }); localStorage.setItem('copo-assistant', JSON.stringify(talk)); };
 const auth = (grant, body) => api('/auth/v1/token?grant_type=' + grant, {method:'POST', body});
 async function token() {
@@ -74,7 +76,7 @@ const config = async () => (await db('config?select=data&id=eq.1'))[0].data;
 async function edit(change) { const data = change(await config()), r = await db('config?id=eq.1', {method:'PATCH', body:{data}, prefer:'return=representation'}); if (!r?.length) throw new Error('refusé'); D.c = data; drawMode(); }
 function login(note = '') {
   $('#bar').hidden = $('#say').hidden = $('#nav').hidden = true; document.body.classList.remove('night'); warn('');
-  app.innerHTML = `<form id="login"><h1 style="margin:10px 0 20px">Connexion</h1><label>Email<input id="email" type="email" required autocomplete="username"></label><label>Mot de passe<input id="pass" type="password" required autocomplete="current-password"></label><p id="note" role="alert" style="color:var(--red);font-weight:600">${esc(note)}</p><button class="go">Me connecter</button></form>`;
+  app.innerHTML = `<form id="login"><h1 style="margin:10px 0 20px">Connexion</h1><label>Email<input id="email" name="username" type="email" required autocomplete="username"></label><label>Mot de passe<input id="pass" name="password" type="password" required autocomplete="current-password"></label><p id="note" role="alert" style="color:var(--red);font-weight:600">${esc(note)}</p><button class="go">Me connecter</button></form>`;
 }
 // Mode : la soirée s'arrête seule au prochain 6 h
 const six = () => { const t = new Date(); if (t.getHours() >= 6) t.setDate(t.getDate() + 1); t.setHours(6, 0, 0, 0); return t.getTime(); };
