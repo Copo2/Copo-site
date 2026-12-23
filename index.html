@@ -45,12 +45,12 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.03em;line-height:1.05;text-wr
 .chat{background:var(--g);padding:18px;border-radius:26px}.b{max-width:86%;width:fit-content;border-radius:18px;padding:11px 15px;margin:0 0 9px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere}.b.v{background:var(--k);color:#fff;margin-left:auto}
 form{display:grid;gap:8px;margin-top:16px}input,textarea{width:100%;border:0;border-radius:16px;background:#fff;padding:14px 16px}textarea{min-height:92px;resize:vertical;display:block}::placeholder{color:var(--m);opacity:1}form .btn{width:100%}form p{margin:0;font-weight:600}form small,.note{font-size:14px;line-height:1.4;color:#555}
 /* barre */
-.dock{color:var(--k);position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;background:#fff;border-radius:99px;padding:6px;box-shadow:0 4px 26px #0005}.dock a{padding:0 16px;min-height:48px;display:flex;align-items:center;border-radius:99px;font-weight:700;font-size:16px}.dock .on{background:var(--g)}.dock .ic{border-radius:99px;width:48px;padding:0;justify-content:center;background:var(--k);color:#fff}.dock .linkedin,.ways .linkedin{background:#0a66c2;color:#fff}.dock .mail,.ways .mail{background:#c5221f;color:#fff}.dock .message{background:#1a7f37;color:#fff}.dock svg{width:22px;height:22px}svg{fill:currentColor}
+.dock{color:var(--k);position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;background:#fff;border-radius:99px;padding:6px;box-shadow:0 4px 26px #0005}.dock a{padding:0 16px;min-height:48px;display:flex;align-items:center;border-radius:99px;font-weight:700;font-size:16px}.dock .on{background:var(--g)}.dock .ic{display:flex;align-items:center;border-radius:99px;width:48px;padding:0;justify-content:center;background:var(--k);color:#fff}.dock .linkedin,.ways .linkedin{background:#0a66c2;color:#fff}.dock .mail,.ways .mail{background:#c5221f;color:#fff}.dock .message,.chat .btn{background:#1a7f37;color:#fff}.ways .contact{background:#6d3fc0;color:#fff}.ways .quiz{background:#b45309;color:#fff}.dock svg{width:22px;height:22px}svg{fill:currentColor}
 body:has(form :is(input,textarea):focus) .dock{display:none}
 /* soirée */
-.night{background:var(--k);color:#fff}.soir{padding:calc(18px + env(safe-area-inset-top)) var(--p) 40px}.soir .logo svg{fill:#fff}.soir h2{font-size:clamp(50px,15vw,130px);margin:26px 0 8px}.soir>p{margin:0 0 24px;font-size:19px}
+.night{background:var(--k);color:#fff}.soir{padding:calc(18px + env(safe-area-inset-top)) var(--p) 40px}.soir .logo{margin-bottom:26px}.soir .logo svg{fill:#fff}.soir h2{font-size:clamp(50px,15vw,130px);margin:26px 0 8px}.soir>p{margin:0 0 24px;font-size:19px}
 .games{display:grid;gap:12px}.games button{position:relative;height:210px;border-radius:26px;overflow:hidden;text-align:left;display:flex;align-items:flex-end;padding:18px}.games .ph{position:absolute;inset:0}.games button::after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,#000c)}.games b{position:relative;z-index:1;font-size:32px;line-height:1.05;letter-spacing:-.03em}
-.night .chat,.night .talk input,.night .talk textarea{color:var(--k)}.night .ways .btn{background:#fff;color:var(--k)}.night .note{color:#c4c4c4}
+.night .chat,.night .talk input,.night .talk textarea{color:var(--k)}.night .ways .btn:not([class*=" "]){background:#fff;color:var(--k)}.night .note{color:#c4c4c4}
 dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;background:var(--k);color:#fff}dialog::backdrop{background:var(--k)}
 .play{min-height:100%;display:grid;align-content:center;justify-items:center;text-align:center;gap:24px;padding:80px var(--p) 40px}.play .xl{font-size:clamp(38px,11vw,84px);font-weight:700;letter-spacing:-.035em;line-height:1.05;text-wrap:balance;overflow-wrap:anywhere}.play .out{min-height:2.1em}.play .btn{background:#fff;color:var(--k)}.play .btn:disabled{opacity:.45;cursor:default}.play .btn.on{opacity:1;outline:3px solid #fff;outline-offset:4px}.play form{width:min(100%,420px);margin:0}.play input{color:var(--k)}
 .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:var(--p)}.opts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
@@ -68,30 +68,31 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;
 <section class="art" id="tableau"><img id="im" loading="lazy" alt=""><div><p id="tt">Le tableau du jour</p><h2 id="ti"></h2><p id="dd"></p><a class="btn" id="met" target="_blank" rel="noopener">Voir le tableau au Met</a></div></section>
 <div id="blocs"></div>
 </main></div>
-<main id="soir" class="soir" hidden><h1 class="logo" aria-label="!"><svg viewBox="0 0 30 100" aria-hidden="true"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg></h1><h2 id="st">Ce soir, on joue</h2><p id="ss">Avec ou sans alcool.</p><div class="games" id="games"></div></main>
-<section class="talk" id="contact"><div><h2 id="ct">On se parle ?</h2><div class="ways" id="ways"></div><p class="note">Photos d’illustration libres de droits (CC0) : StockSnap et Wikimedia Commons. Tableaux : The Met, accès libre.</p></div><div class="chat" id="chat"></div></section>
+<main id="soir" class="soir" hidden><h1 class="logo" aria-label="!"><svg viewBox="0 0 30 100" aria-hidden="true"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg></h1><h2 id="st" hidden></h2><p id="ss" hidden></p><div class="games" id="games"></div></main>
+<section class="talk" id="contact"><div><h2 id="ct">On se parle ?</h2><div class="ways" id="ways"></div></div><div class="chat" id="chat"></div></section>
 <nav class="dock" id="dock" aria-label="Rubriques et contact"></nav>
 <button class="fresh" id="fresh" hidden></button>
 <dialog id="dlg"><button class="btn w s x" id="quit">Fermer</button><div class="play" id="play"></div></dialog>
 <script src="store.js"></script>
 <script src="photos.js"></script>
 <script src="tableaux.js"></script>
+<script src="quizz.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms));
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
-const ICON = {linkedin:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 8.9h3.9V21H3.2zM5.1 3a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM9.5 8.9h3.7v1.7c.6-1 1.9-2 3.8-2 3.6 0 4.5 2.200 4.500 5.600V21h-3.900v-6c0-1.600-.300-3-2.100-3-1.900 0-2.200 1.500-2.200 3v6H9.500z"/></svg>`, mail:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.500h16A2 2 0 0 1 22 6.300L12 12.700 2 6.300A2 2 0 0 1 4 4.500zM2 8.700l10 6.400 10-6.400v8.800a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>`, message:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5.500 4.500V17H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/></svg>`};
+const ICON = {linkedin:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 8.9h3.9V21H3.2zM5.1 3a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM9.5 8.9h3.7v1.7c.6-1 1.9-2 3.8-2 3.6 0 4.5 2.200 4.500 5.600V21h-3.900v-6c0-1.600-.300-3-2.100-3-1.900 0-2.200 1.500-2.200 3v6H9.500z"/></svg>`, mail:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.500h16A2 2 0 0 1 22 6.300L12 12.700 2 6.300A2 2 0 0 1 4 4.500zM2 8.700l10 6.400 10-6.400v8.800a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg>`, message:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.500h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5.200L12 20.800l-1.800-3.300H5a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z"/></svg>`};
 // Réglages choisis dans l'appli
 let C = tidy({page:{name:'Nils Van Caeneghem', intro:'Une idée, une question, un désaccord ? Écris-moi, je réponds ici.'}, buttons:[{type:'link', label:'LinkedIn', url:LINKEDIN, on:true},{type:'link', label:'Email', url:'mailto:' + MAIL, on:true},{type:'message', label:'M’écrire', on:true}], quizzes:[]}), sig = '', night = null;
-const kind = b => b.type === 'message' ? 'message' : /linkedin\.com/i.test(b.url || '') ? 'linkedin' : /^mailto:/i.test(b.url || '') ? 'mail' : '';
+const kind = b => b.type === 'message' ? 'message' : /linkedin\.com/i.test(b.url || '') ? 'linkedin' : /^mailto:/i.test(b.url || '') ? 'mail' : b.type === 'link' ? '' : b.type;
 const live = () => C.buttons.filter(b => b.on && (b.type !== 'link' || safeUrl(b.url || '')) && (b.type !== 'quiz' || C.quizzes.some(q => q.id === b.quizId && q.questions.length)) && (b.type !== 'message' || !C.off.includes('messagerie')));
 const tag = (b, cls, inside, more = '') => b.type === 'link' ? `<a class="${cls}" href="${esc(safeUrl(b.url))}" ${/^http/i.test(b.url) ? 'target="_blank" rel="noopener noreferrer"' : ''} ${more}>${inside}</a>` : `<button class="${cls}" data-do="${esc(b.type)}" data-q="${esc(b.quizId || '')}" ${more}>${inside}</button>`;
 function settings() {
-  const L = live(); $('#ways').innerHTML = L.filter(b => b.type !== 'message').map(b => tag(b, 'btn ' + kind(b), (ICON[kind(b)] || '') + esc(b.label))).join('');
+  const L = live(); $('#ways').innerHTML = L.filter(b => b.type !== 'message').map(b => tag(b, ('btn ' + kind(b)).trim(), (ICON[kind(b)] || '') + esc(b.label))).join('');
   $('#dock').innerHTML = (night ? '<a href="#soir">Jeux</a>' : '<a href="#fil">News</a>' + (C.off.includes('tableau') ? '' : '<a href="#tableau">Tableau</a>')) + ['linkedin','mail','message'].map(k => L.find(b => kind(b) === k)).filter(Boolean).map(b => tag(b, 'ic ' + kind(b), ICON[kind(b)], `aria-label="${esc(b.label)}"`)).join('');
   const n = new Date(), a = ART[C.art] || ART[Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5) % ART.length], src = 'https://images.metmuseum.org/CRDImages/' + a[1];
   if ($('#im').src !== src) $('#im').src = src; $('#im').alt = `${a[2]}, ${a[3]}`; $('#ti').textContent = a[2]; $('#dd').textContent = `${a[3]}. ${a[4]}`; $('#met').href = 'https://www.metmuseum.org/art/collection/search/' + a[0];
-  $('#hello').textContent = C.page.intro; const X = C.textes; $('#ct').textContent = X.contact || 'On se parle ?'; $('#tt').textContent = X.tableau || 'Le tableau du jour'; $('#st').textContent = X.soiree || 'Ce soir, on joue'; $('#ss').textContent = X.sousSoiree || 'Avec ou sans alcool.';
+  $('#hello').textContent = C.page.intro; const X = C.textes; $('#ct').textContent = X.contact || 'On se parle ?'; $('#tt').textContent = X.tableau || 'Le tableau du jour'; for (const [k, t] of [['#st', X.soiree], ['#ss', X.sousSoiree]]) { $(k).textContent = t || ''; $(k).hidden = !t; }
   $('#tableau').hidden = C.off.includes('tableau'); $('#chat').hidden = C.off.includes('messagerie');
   $('#blocs').innerHTML = C.blocs.map(b => `<section class="bloc">${P[b.photo]?.length ? `<img src="photos/${P[b.photo][0]}" alt="" loading="lazy">` : ''}<div><h2>${esc(b.titre)}</h2>${b.texte ? `<p>${esc(b.texte)}</p>` : ''}${safeUrl(b.lien || '') ? `<a class="btn" href="${esc(safeUrl(b.lien))}" target="_blank" rel="noopener noreferrer">${esc(b.bouton || 'Ouvrir')}</a>` : ''}</div></section>`).join('');
   let st = $('#perso'); if (!st) { st = el('style'); st.id = 'perso'; document.head.append(st); } if (st.textContent !== C.css) st.textContent = C.css; if (night) party();
@@ -148,7 +149,6 @@ function purple() { const cs = [el('i'), el('i')], k = el('div', 'cards'), r = e
   ['Rouge','Noir','Purple'].forEach(t => r.append(B(t, 'btn', async e => { const bs = [...r.children]; bs.forEach(b => { b.disabled = true; b.classList.toggle('on', b === e.currentTarget); }); cs.forEach(c => c.className = ''); o.textContent = '';
     const x2 = Math.random() < .25, d = cs.map(() => Math.random() < .5 ? 'Rouge' : 'Noir'); for (const i of [0, 1]) { await wait(450); cs[i].className = d[i]; } const res = d[0] === d[1] ? d[0] : 'Purple';
     o.textContent = res === t ? `Tu en donnes ${x2 ? 4 : 2} !` : 'Tu en bois 2 !'; bs.forEach(b => b.disabled = false); }))); show(k, o, r); }
-const SLOGANS = {title:'Quelle marque ?', questions:[{q:'« Just do it »', a:['Adidas','Nike','Puma'], ok:1},{q:'« Think different »', a:['Apple','IBM','Microsoft'], ok:0},{q:'« Parce que je le vaux bien »', a:['Dior','Nivea','L’Oréal'], ok:2}]};
 function quiz(q, i = 0, s = 0) {
   if (!q) return; const N = q.questions.length;
   if (i === N) { const f = el('form'), n = el('input'), p = el('p'); n.required = true; n.maxLength = 60; n.placeholder = 'Ton prénom'; n.setAttribute('aria-label', 'Ton prénom'); p.setAttribute('role', 'alert'); f.append(n, p, el('button', 'btn', 'Envoyer mon score à Nils'));
@@ -156,7 +156,7 @@ function quiz(q, i = 0, s = 0) {
     return show(el('div', 'xl', `${s} sur ${N}`), f, B('Rejouer', 'btn', () => quiz(q))); }
   const c = q.questions[i], r = el('div', 'opts'), o = el('p', '', `Question ${i + 1} sur ${N}`); o.setAttribute('aria-live', 'polite');
   c.a.forEach((a, k) => r.append(B(a, 'btn', async () => { [...r.children].forEach((b, j) => { b.disabled = true; b.classList.toggle('on', j === c.ok); }); o.textContent = k === c.ok ? 'Exact !' : `Raté, c’était ${c.a[c.ok]}.`; await wait(1300); if (r.isConnected && dlg.open) quiz(q, i + 1, s + (k === c.ok)); }))); show(o, el('div', 'xl', c.q), r); }
-function party() { const g = [['Pile ou face', coin],['Purple', purple],['Quelle marque ?', () => quiz(SLOGANS)], ...C.quizzes.filter(q => q.questions.length).map(q => [q.title, () => quiz(structuredClone(q))])], ph = P.soiree || P.ville;
+function party() { const g = [['Pile ou face', coin],['Purple', purple],['Quizz', () => quiz(quizzDuJour())], ...C.quizzes.filter(q => q.id !== 'q1' && q.questions.length).map(q => [q.title, () => quiz(structuredClone(q))])], ph = P.soiree || P.ville;
   $('#games').replaceChildren(...g.map(([t, f], i) => { const b = B(undefined, '', f), m = el('img', 'ph'); m.src = 'photos/' + ph[i % ph.length]; m.alt = ''; b.append(m, el('b', '', t)); return b; })); }
 function contact(d) {
   const mail = d.buttons.find(b => /^mailto:/i.test(b.url || ''))?.url.slice(7) || '';
@@ -170,13 +170,13 @@ function contact(d) {
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; const t = b.dataset.do;
   if (t === 'message') { $('#chat').scrollIntoView({block:'center'}); setTimeout(() => $('#t').focus({preventScroll:true}), 450); }
   if (t === 'contact') contact(C);
-  if (t === 'quiz') quiz(structuredClone(C.quizzes.find(q => q.id === b.dataset.q))); });
+  if (t === 'quiz') quiz(b.dataset.q === 'q1' ? quizzDuJour() : structuredClone(C.quizzes.find(q => q.id === b.dataset.q))); });
 const secs = ['fil','tableau']; addEventListener('scroll', () => { if (night) return; const k = secs.filter(s => !$('#' + s).hidden && $('#' + s).getBoundingClientRect().top < innerHeight * .45).pop(), out = $('#contact').getBoundingClientRect().top < innerHeight * .45; document.querySelectorAll('.dock a:not(.ic)').forEach(l => l.classList.toggle('on', !out && l.hash === '#' + k)); }, {passive:true});
 // Messagerie interne
 const box = $('#chat'), id = () => localStorage.getItem('copo-thread'); let T = [];
 function chat() {
   const v = $('#t')?.value || '', on = document.activeElement?.id === 't';
-  box.innerHTML = `<div class="b" id="hello">${esc(C.page.intro)}</div>` + T.map(m => `<div class="b${m.me ? '' : ' v'}">${esc(m.text)}</div>`).join('') + `<form>${T.length ? '' : '<input id="n" maxlength="60" autocomplete="name" placeholder="Ton nom" aria-label="Ton nom"><input id="c" maxlength="120" placeholder="Email ou téléphone, si tu veux" aria-label="Email ou téléphone, facultatif">'}<textarea id="t" required maxlength="2000" placeholder="Ton message" aria-label="Ton message"></textarea><p id="e" role="alert"></p><button class="btn">Envoyer</button><small>${T.length ? 'La réponse s’affichera ici, sur cet appareil.' : 'Message privé, lu par Nils. Hébergé chez Supabase, en Irlande, et supprimé sur demande.'}</small></form>`;
+  box.innerHTML = `<div class="b" id="hello">${esc(C.page.intro)}</div>` + T.map(m => `<div class="b${m.me ? '' : ' v'}">${esc(m.text)}</div>`).join('') + `<form>${T.length ? '' : '<input id="n" maxlength="60" autocomplete="name" placeholder="Ton nom" aria-label="Ton nom"><input id="c" maxlength="120" placeholder="Email ou téléphone, si tu veux" aria-label="Email ou téléphone, facultatif">'}<textarea id="t" required maxlength="2000" placeholder="Ton message" aria-label="Ton message"></textarea><p id="e" role="alert"></p><button class="btn">Envoyer</button>${T.length ? '<small>La réponse s’affichera ici, sur cet appareil.</small>' : ''}</form>`;
   $('#t').value = v; if (on) $('#t').focus();
 }
 async function sync() { if (!id() || document.hidden) return; const k = id(), m = await rpc('read_thread', {p_thread:k}); if (k !== id() || JSON.stringify(m) === JSON.stringify(T)) return; if (!m.length) localStorage.removeItem('copo-thread'); T = m; chat(); }
