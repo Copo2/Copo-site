@@ -76,7 +76,7 @@ nav{flex:none;display:flex;padding:2px var(--p) calc(4px + env(safe-area-inset-b
 const $ = s => document.querySelector(s), app = $('#app');
 let tab = 'site', open = null, archives = false, D = null, S = null, refreshing = null, busy = false;
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const V = '7';
+const V = '8';
 // Session gardée en mémoire seulement, jamais sur le téléphone
 localStorage.removeItem('copo-session'); sessionStorage.removeItem('copo-session');
 let talk = read('copo-assistant') || [];
@@ -98,6 +98,26 @@ async function inbox() {
 const config = async () => (await db('config?select=data&id=eq.1'))[0].data;
 // Relit les réglages juste avant d'écrire, pour ne rien écraser
 async function edit(change) { const data = change(await config()), r = await db('config?id=eq.1', {method:'PATCH', body:{data}, prefer:'return=representation'}); if (!r?.length) throw new Error('refusé'); D.c = data; drawMode(); montrer(); }
+// Notifs de nouveaux messages : l'inscription reste quand l'appli se déconnecte
+const NEWS = API + '/functions/v1/news', PEUT = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; let sonne = null, demande = false;
+let aOuvrir = new URLSearchParams(location.search).get('fil');
+const monSw = async () => (await navigator.serviceWorker.getRegistrations()).find(r => r.scope.endsWith('/appli/')), abonne = async () => { try { return await (await monSw())?.pushManager.getSubscription() || null; } catch { return null; } };
+const poste = async b => { const r = await fetch(NEWS, {method:'POST', headers:{'Content-Type':'application/json', apikey:KEY, Authorization:'Bearer ' + await token()}, body:JSON.stringify(b)}); if (!r.ok) throw new Error('notifs ' + r.status); };
+const inscrit = s => { const j = s.toJSON(); return poste({action:'abonner', proprio:true, endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth}); };
+async function etatNotif() { const a = PEUT && Notification.permission === 'granted' && await abonne(), v = !!a && localStorage.getItem('copo-notif') === '1'; if (v !== sonne) { sonne = v; if (D) draw(); } if (v && S) inscrit(a).catch(() => {}); }
+async function activer() {
+  let s = null; demande = true; warn('');
+  try { if (await Notification.requestPermission() !== 'granted') { if (Notification.permission !== 'denied') warn('Il faut accepter la demande de ton téléphone.'); return; }
+    await navigator.serviceWorker.register('../sw.js', {scope:'./'}); let r; for (let i = 0; i < 40 && !(r = await monSw())?.active; i++) await new Promise(z => setTimeout(z, 250));
+    const cle = Uint8Array.from(atob((await (await fetch(NEWS + '?cle')).json()).cle.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    s = await r.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:cle}); await inscrit(s); localStorage.setItem('copo-notif', '1'); sonne = true; }
+  catch { await s?.unsubscribe().catch(() => {}); warn('Les notifs ne se sont pas activées. Réessaie dans un instant.'); }
+  finally { demande = false; if (D) draw(); }
+}
+async function couper() { try { const a = await abonne(); if (a) { await poste({action:'retirer', endpoint:a.endpoint}); await a.unsubscribe(); } localStorage.removeItem('copo-notif'); sonne = false; } catch { warn('Ça n’a pas marché. Réessaie dans un instant.'); } if (D) draw(); }
+// Notif touchée : ouvre la conversation, après Face ID si besoin
+function versFil() { if (!aOuvrir || !D) return; const id = aOuvrir; aOuvrir = null; history.replaceState(null, '', location.pathname); if (!D.threads.some(t => t.id === id)) return; tab = 'messages'; archives = false; open = id; draw(true); }
+navigator.serviceWorker?.addEventListener('message', async e => { if (!e.data?.fil) return; aOuvrir = e.data.fil; if (D) { await poll().catch(() => {}); versFil(); } });
 // Face ID : clé d'accès enregistrée dans l'iPhone, vérifiée par Supabase
 const canFace = !!(window.PublicKeyCredential && navigator.credentials), hasFace = () => canFace && localStorage.getItem('copo-face') === '1';
 const bin = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -193,7 +213,7 @@ function messages() {
   const t = D.threads.find(t => t.id === open);
   if (t) return `<button class="btn" data-act="close">Retour</button><h1 style="margin:20px 0 4px;overflow-wrap:anywhere">${esc(t.name)}</h1><p class="vide" style="margin:0 0 20px;overflow-wrap:anywhere">${esc(t.contact || 'Pas de contact laissé')}</p>${t.msgs.map(m => `<div class="b ${m.me ? 'me' : ''}">${esc(m.text)}</div>`).join('')}<div class="row" style="margin-top:20px"><button class="btn" data-act="archive" data-id="${esc(t.id)}">${t.archived ? 'Remettre dans la boîte' : 'Archiver'}</button><button class="btn del" data-act="delthread" data-id="${esc(t.id)}">Supprimer</button></div>`;
   const L = D.threads.filter(t => !!t.archived === archives).sort((a, b) => new Date(b.msgs.at(-1).at) - new Date(a.msgs.at(-1).at)), n = D.threads.filter(t => t.archived).length;
-  return `<h1 style="margin-bottom:10px">${archives ? 'Archives' : 'Messages'}</h1>` + (L.map(t => `<button class="th ${t.unread ? 'new' : ''}" data-act="open" data-id="${esc(t.id)}"><i aria-hidden="true">${esc([...t.name.trim()][0]?.toUpperCase() || '?')}</i><div><span><b>${esc(t.name)}</b><small>${when(t.msgs.at(-1).at)}</small></span><em>${t.msgs.at(-1).me ? 'Toi : ' : ''}${esc(t.msgs.at(-1).text)}</em></div></button>`).join('') || `<p class="vide">${archives ? 'Rien dans les archives.' : 'Personne ne t’a encore écrit. Les messages laissés sur le site arrivent ici.'}</p>`) +
+  return `<h1 style="margin-bottom:10px">${archives ? 'Archives' : 'Messages'}</h1>` + (!archives && PEUT && sonne === false ? Notification.permission === 'denied' ? '<p class="vide">Les notifs sont bloquées. Autorise-les dans les réglages de ton téléphone.</p>' : '<button class="btn go w" data-act="notifs" style="margin:8px 0 16px">Activer les notifs</button>' : '') + (L.map(t => `<button class="th ${t.unread ? 'new' : ''}" data-act="open" data-id="${esc(t.id)}"><i aria-hidden="true">${esc([...t.name.trim()][0]?.toUpperCase() || '?')}</i><div><span><b>${esc(t.name)}</b><small>${when(t.msgs.at(-1).at)}</small></span><em>${t.msgs.at(-1).me ? 'Toi : ' : ''}${esc(t.msgs.at(-1).text)}</em></div></button>`).join('') || `<p class="vide">${archives ? 'Rien dans les archives.' : 'Personne ne t’a encore écrit. Les messages laissés sur le site arrivent ici.'}</p>`) +
     (archives || n ? `<button class="btn" style="margin-top:20px" data-act="archives">${archives ? 'Retour aux messages' : `Archives (${n})`}</button>` : '');
 }
 // Chiffres, jeux ajoutés et compte
@@ -203,6 +223,7 @@ function plus() {
   return `<h1>Infos</h1><div class="chiffres"><div><b>${D.visits}</b><small>visite${D.visits > 1 ? 's' : ''}</small></div><div><b>${n}</b><small>discussion${n > 1 ? 's' : ''}</small></div><div><b>${D.results.length}</b><small>score${D.results.length > 1 ? 's' : ''}</small></div></div>
     <div class="bloc"><h2>Mes jeux</h2>${E.length || J.length ? E.map(([k, l]) => liste(k, NOMS[k] || k, l)).join('') + J.map(g => liste('jeu:' + g.id, g.titre, g.cartes, `<button class="btn del" style="margin-top:8px" data-act="otejeu" data-id="${esc(g.id)}">Supprimer ce jeu</button>`)).join('') : '<p>Demande à l’assistant d’ajouter des cartes ou de créer un jeu. Tu pourras les trier ici.</p>'}</div>
     <div class="bloc"><h2>Scores des quiz</h2>${D.results.length ? `<ul class="li" style="margin-top:10px">${D.results.slice(0, 30).map(r => `<li><span>${esc(r.name)}<small>${esc(r.quiz)}</small></span><b>${r.score} sur ${r.total}</b></li>`).join('')}</ul>` : '<p>Aucun score pour l’instant.</p>'}</div>
+    ${sonne ? '<div class="bloc"><h2>Notifs</h2><p>Ton téléphone te prévient à chaque nouveau message.</p><button class="btn" style="margin-top:10px" data-act="couper">Couper les notifs</button></div>' : ''}
     <div class="fin"><button class="btn del" data-act="logout">Me déconnecter</button><small>Version ${V}</small></div>`;
 }
 let place = '', ou = '';
@@ -233,7 +254,7 @@ async function ask(text) {
   busy = false; if (a.bad) talk.at(-1).bad = true; talk.push(a); keep(); if (D && a.done?.length) coup = a.soir && !enSoiree() ? true : null; draw(true); if (a.done?.length) montrer(a.cles);
 }
 const actions = {
-  face: () => face(), pass: () => { usePass = true; login(); }, addface: addFace,
+  face: () => face(), pass: () => { usePass = true; login(); }, addface: addFace, notifs: activer, couper,
   idea: t => ask(t), clear: () => { talk = []; carte = false; avant = false; coup = null; keep(); draw(); montrer(); },
   fermer: () => { carte = false; avant = false; coup = null; draw(); montrer(); },
   avant: () => { avant = true; draw(); montrer(talk[dernier()]?.cles); }, apres: () => { avant = false; draw(); montrer(talk[dernier()]?.cles); },
@@ -248,7 +269,7 @@ const actions = {
   delthread: id => { if (!confirm('Supprimer définitivement cette conversation ?')) return; D.threads = D.threads.filter(t => t.id !== id); db('threads?id=eq.' + id, {method:'DELETE'}).catch(fail); open = null; draw(); },
   logout: () => { const t = S.access_token; setSession(null); D = null; talk = []; localStorage.removeItem('copo-assistant'); login(); api('/auth/v1/logout?scope=local', {method:'POST', token:t}).catch(() => {}); }
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) { b.disabled = /^(undo|addface|ote)$/.test(b.dataset.act); actions[b.dataset.act](b.dataset.id); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) { b.disabled = /^(undo|addface|ote|notifs|couper)$/.test(b.dataset.act); actions[b.dataset.act](b.dataset.id); } });
 $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; open = null; archives = false; draw(); } });
 $('#fil').onclick = () => { tab = tab === 'fil' ? 'site' : 'fil'; draw(true); };
 app.addEventListener('submit', async e => {
@@ -274,7 +295,7 @@ async function poll() {
 }
 async function start() {
   if (!S) return login(); app.innerHTML = '<p>Chargement…</p>';
-  try { const [c, n] = await Promise.all([config(), inbox()]); D = {c, ...n}; draw(); if (Date.now() < (c.nightUntil || 0) && c.nightUntil < SOIREE) edit(x => ({...x, nightUntil:SOIREE})).catch(() => {}); }
+  try { const [c, n] = await Promise.all([config(), inbox()]); D = {c, ...n}; draw(); versFil(); etatNotif(); if (Date.now() < (c.nightUntil || 0) && c.nightUntil < SOIREE) edit(x => ({...x, nightUntil:SOIREE})).catch(() => {}); }
   catch (e) { if (e.message === 'not-owner') { setSession(null); login('Ce compte n’a pas accès à l’appli.'); } else { fail(e); if (S) app.innerHTML = '<button class="btn go" onclick="location.reload()">Réessayer</button>'; } }
 }
 // Sur l'iPhone, quitter l'appli déconnecte aussitôt. « Voir le site » laisse 5 minutes.
@@ -282,7 +303,7 @@ const phone = () => navigator.standalone === true || /iPhone|iPad|Android/i.test
 let look = 0, left = 0;
 document.addEventListener('click', e => { if (e.target.closest('a[target]')) look = Date.now(); });
 function lock() { if (!S) return; const t = S.access_token; setSession(null); D = null; open = null; tab = 'site'; place = ''; $('#t').value = ''; login(); if (!busy) fetch(API + '/auth/v1/logout?scope=local', {method:'POST', keepalive:true, headers:{apikey:KEY, Authorization:'Bearer ' + t}}).catch(() => {}); }
-const leave = () => { left = Date.now(); if (phone() && Date.now() - look > 3000) lock(); };
+const leave = () => { left = Date.now(); if (!demande && phone() && Date.now() - look > 3000) lock(); };
 addEventListener('pagehide', leave);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) leave();

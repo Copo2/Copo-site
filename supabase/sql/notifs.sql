@@ -1,19 +1,35 @@
--- Notifs du journal. Seule la fonction « news » lit ces tables ; aucun visiteur n'y a accès.
+-- Notifs de messages. Seule la fonction « news » lit la table des appareils ; aucun visiteur n'y a accès.
+-- La table notif_etat (clés d'envoi) existe déjà et ne change pas.
 begin;
-create table public.abonnes (
+-- Fin des notifs de news
+select cron.unschedule('notifs-du-jour');
+drop table public.abonnes;
+-- Un appareil est celui du propriétaire, ou suit une seule conversation
+create table public.appareils (
   endpoint text primary key check (char_length(endpoint) <= 1000), p256dh text not null check (char_length(p256dh) <= 120), auth text not null check (char_length(auth) <= 60),
-  sujets text[] not null check (cardinality(sujets) between 1 and 40), dernier text not null default '', at timestamptz not null default now());
-create index on public.abonnes (at);
-create table public.notif_etat (id int primary key check (id = 1), cles jsonb, envoye timestamptz not null default 'epoch');
-insert into public.notif_etat (id) values (1);
-alter table public.abonnes enable row level security;
-alter table public.notif_etat enable row level security;
-revoke all on public.abonnes, public.notif_etat from public, anon, authenticated;
-grant select, insert, update, delete on public.abonnes to service_role;
-grant select, update on public.notif_etat to service_role;
+  proprio boolean not null default false, fil uuid references public.threads(id) on delete cascade, page text not null default '' check (page in ('', 'journal', 'soiree')),
+  at timestamptz not null default now(), check (proprio = (fil is null)));
+create index on public.appareils (fil);
+create index on public.appareils (at);
+alter table public.appareils enable row level security;
+revoke all on public.appareils from public, anon, authenticated;
+grant select, insert, update, delete on public.appareils to service_role;
+-- Chaque message ne prévient qu'une fois ; les anciens sont considérés comme déjà annoncés
+alter table public.messages add column notifie boolean not null default true;
+alter table public.messages alter column notifie set default false;
+grant select, update (notifie) on public.messages to service_role;
+grant select on public.threads to service_role;
+-- Une panne des notifs ne doit jamais empêcher un message de partir
+create function private.previent() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  begin
+    perform net.http_post(url := 'https://wnuaudprxkdwylxpsxgw.supabase.co/functions/v1/news', body := jsonb_build_object('action', 'message', 'id', new.id), timeout_milliseconds := 20000);
+  exception when others then null;
+  end;
+  return null;
+end $$;
+revoke all on function private.previent() from public, anon, authenticated;
+create trigger previent after insert on public.messages for each row execute function private.previent();
 commit;
-create extension if not exists pg_cron;
-create extension if not exists pg_net;
--- 18 h à Paris, été comme hiver : la fonction ignore l'appel qui tombe à une autre heure
-select cron.schedule('notifs-du-jour', '3 16,17 * * *', $$select net.http_post(url := 'https://wnuaudprxkdwylxpsxgw.supabase.co/functions/v1/news', body := '{"action":"envoyer"}'::jsonb, timeout_milliseconds := 60000)$$);
-select 'notifs pretes' as etat;
+notify pgrst, 'reload schema';
+select 'notifs de messages pretes' as etat, (select count(*) from cron.job) as taches;

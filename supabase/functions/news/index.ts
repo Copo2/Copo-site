@@ -61,30 +61,7 @@ async function refresh() {
   if (Object.keys(FEEDS).some(k => data[k].length)) last = data;
   return last;
 }
-const SUJETS: [string, string, string, string[], RegExp | null][] = [
-  ['une','Les grandes news','À la une',['une'],null],
-  ['tech','Toute la tech','Tech',['tech'],null],
-  ['ia','IA','Tech',['tech'],/\bia\b|openai|chatgpt|\bgpt\b|\bclaude\b|anthropic|gemini|mistral|\bllm\b|intelligence artificielle/i],
-  ['cyber','Cybersécurité','Tech',['tech'],/cyber|pirat|\bhack|faille|fuite de donn|surveillance|mots? de passe|vie priv[ée]e|adresses? ip\b/i],
-  ['jeux','Jeux vidéo','Tech',['tech','culture'],/jeux?[ -]vid|gaming|playstation|\bps[56]\b|xbox|nintendo|\bsteam\b|\bgta\b/i],
-  ['mobile','Smartphones','Tech',['tech'],/iphone|android|smartphone|samsung|\bapple\b|whatsapp|instagram|tiktok/i],
-  ['espace','Espace','Tech',['tech','culture'],/\bespace\b|spatial|fus[ée]e|spacex|\bnasa\b|satellite|\blune\b|plan[èe]te|ariane|astro/i],
-  ['auto','Voitures','Tech',['tech'],/tesla|voiture|\bautomobile|v[ée]hicule|\bborne/i],
-  ['culture','Toute la culture','Culture',['culture','art'],null],
-  ['art','Tout l’art','Culture',['art'],null],
-  ['cinema','Cinéma et séries','Culture',['tech','culture','art'],/\bfilm|cin[ée]ma|\bs[ée]ries?\b|netflix|hollywood|\bacteur|\bactrice|r[ée]alisat|tournage/i],
-  ['musique','Musique','Culture',['culture'],/musique|musical|concert|\balbum|chant(eur|euse|son)|\brap\b|op[ée]ra/i],
-  ['expo','Expos et musées','Culture',['culture','art'],/\bexpo|mus[ée]e|louvre|galerie|peint(re|ure)|sculpt|ench[èe]re/i],
-  ['livre','Livres et BD','Culture',['culture','art'],/\blivre|\broman\b|litt[ée]ra|[ée]crivain|\bbd\b|manga|goncourt/i],
-  ['sport','Tout le sport','Sport',['sport'],null],
-  ['foot','Foot','Sport',['sport'],/foot|ligue [12]\b|mercato|\bpsg\b|premier league|mbapp/i],
-  ['rugby','Rugby','Sport',['sport'],/rugby|top[ -]14|xv de france/i],
-  ['basket','Basket','Sport',['sport'],/basket|\bnba\b|wembanyama|euroligue/i],
-  ['tennis','Tennis','Sport',['sport'],/tennis|roland[ -]garros|wimbledon/i],
-  ['velo','Vélo','Sport',['sport'],/cyclis|\bv[ée]lo\b|tour de france|pogacar|vingegaard/i],
-  ['f1','F1 et moto','Sport',['sport'],/\bf1\b|formule[ -]1|motogp|verstappen/i],
-  ['combat','Boxe et MMA','Sport',['sport'],/\bboxe|\bufc\b|\bmma\b|judo/i],
-];
+const KEY = 'sb_publishable_fylhiTNrsYp5whj8LDD3Sg_Q9lE_kII', UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const API = Deno.env.get('SUPABASE_URL')!, SITE = 'https://copo2.github.io/Copo-site/';
 const secret = () => Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || String(Object.values(JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'))[0] || '');
 async function base(path: string, method = 'GET', body?: unknown, prefer = 'return=representation') {
@@ -105,50 +82,46 @@ const permis = (u: string) => { try { const x = new URL(u); return x.protocol ==
 async function envoie(a: any, message: unknown) {
   const c = await mesCles(), d = (await push()).generateRequestDetails({endpoint:a.endpoint, keys:{p256dh:a.p256dh, auth:a.auth}}, JSON.stringify(message), {TTL:43200, vapidDetails:{subject:SITE, publicKey:c.publicKey, privateKey:c.privateKey}});
   const r = await fetch(d.endpoint, {method:'POST', headers:d.headers, body:d.body, redirect:'error', signal:AbortSignal.timeout(10000)}); await r.body?.cancel();
-  if (r.status === 404 || r.status === 410) await base('abonnes?endpoint=eq.' + encodeURIComponent(a.endpoint), 'DELETE', undefined, 'return=minimal');
+  if (r.status === 404 || r.status === 410) await base('appareils?endpoint=eq.' + encodeURIComponent(a.endpoint), 'DELETE', undefined, 'return=minimal');
   if (!r.ok) console.error('notif', r.status); return r.ok;
 }
 const court = (s: string, n: number) => s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
-// L'article du jour pour quelqu'un, jamais le même deux fois
-function choisit(d: any, sujets: string[], dernier: string, reglages: any) {
-  const S = SUJETS.filter(s => sujets.includes(s[0]));
-  const L = ['une','tech','art','culture','sport'].filter(k => !(reglages.off || []).includes(k)).flatMap(k => (d[k] || []).map((x: any) => ({x, s:S.filter(s => s[3].includes(k) && (!s[4] || s[4].test(x.title + ' ' + x.link))).sort((a, b) => +!a[4] - +!b[4])[0]})))
-    .filter(({x, s}) => s && x.link !== dernier && !(reglages.hidden || []).includes(x.link) && Date.now() - Date.parse(x.at) < 864e5).sort((a, b) => b.x.at.localeCompare(a.x.at));
-  // Un jour sur deux la plus grande news du moment, l'autre jour ses autres sujets
-  const une = d.une?.map((x: any) => L.find(l => l.s![0] === 'une' && l.x.link === x.link)).find(Boolean), reste = L.find(l => l.s![0] !== 'une');
-  return Math.floor(Date.now() / 864e5) % 2 ? une ?? reste : reste ?? une;
+// Un nouveau message : prévient le propriétaire, ou la personne à qui il répond. Le texte n'est jamais dans la notif.
+// Appelée par la base à chaque message. Un message n'est annoncé qu'une fois, même si l'appel est rejoué.
+async function annonce(id: number) {
+  const m = (await base(`messages?id=eq.${id}&notifie=is.false&select=me,thread_id`, 'PATCH', {notifie:true}))[0]; if (!m) return {envoye:0};
+  const L = await base('appareils?select=*&limit=20&' + (m.me ? 'fil=eq.' + m.thread_id : 'proprio=is.true')); if (!L.length) return {envoye:0};
+  const nom = m.me ? '' : (await base('threads?select=name&id=eq.' + m.thread_id))[0]?.name || 'Quelqu’un';
+  const R = await Promise.all(L.map((a: any) => envoie(a, m.me ? {titre:'Tu as une réponse', texte:'Touche pour la lire.', page:a.page} : {titre:'Nouveau message', texte:court(nom, 60) + ' t’a écrit.', fil:m.thread_id}).catch(e => { console.error('notif', String(e)); return false; })));
+  return {envoye:R.filter(Boolean).length};
 }
-async function envoyer() {
-  if (+new Date().toLocaleString('en-GB', {hour:'2-digit', hour12:false, timeZone:'Europe/Paris'}) !== 18) return {envoye:0};
-  const pris = await base('notif_etat?id=eq.1&envoye=lt.' + new Date(Date.now() - 72e6).toISOString(), 'PATCH', {envoye:new Date().toISOString()}); if (!pris.length) return {envoye:0};
-  const d = await journal(), reglages = (await base('config?id=eq.1&select=data'))[0]?.data || {}; let n = 0, apres = '';
-  while (d) {
-    const L = await base('abonnes?select=*&order=endpoint&limit=100' + (apres ? '&endpoint=gt.' + encodeURIComponent(apres) : '')); if (!L.length) break; apres = L.at(-1).endpoint;
-    await Promise.all(L.map(async (a: any) => { try { const c = choisit(d, a.sujets, a.dernier, reglages); if (!c) return;
-      if (await envoie(a, {titre:court(c.x.title, 140), texte:`${c.s![1]}, ${c.x.source}`, url:c.x.link})) { n++; await base('abonnes?endpoint=eq.' + encodeURIComponent(a.endpoint), 'PATCH', {dernier:c.x.link}, 'return=minimal'); } } catch (e) { console.error('notif', String(e)); } }));
-  }
-  return {envoye:n};
+// Vrai propriétaire : les règles de la base ne montrent cette table qu'à lui
+async function proprietaire(req: Request) {
+  const t = req.headers.get('authorization') || ''; if (!/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(t)) return false;
+  const r = await fetch(API + '/rest/v1/stats?select=id', {headers:{apikey:KEY, Authorization:t}}); return r.ok && (await r.json()).length === 1;
 }
 async function journal() { if (!last || Date.now() - Date.parse(last.at) > 6e5) await (running ??= refresh().finally(() => { running = null; })); return last; }
 const rend = (d: unknown, status = 200) => new Response(JSON.stringify(d), {status, headers:{...CORS, 'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store'}});
-async function demande(b: any) {
-  if (b?.action === 'envoyer') return rend(await envoyer());
+async function demande(b: any, req: Request) {
+  if (b?.action === 'message') return Number.isSafeInteger(b.id) && b.id > 0 ? rend(await annonce(b.id)) : rend({erreur:'demande'}, 400);
   const e = String(b?.endpoint || ''); if (e.length > 1000 || !permis(e)) return rend({erreur:'appareil'}, 400);
-  const ici = 'abonnes?endpoint=eq.' + encodeURIComponent(e);
+  const ici = 'appareils?endpoint=eq.' + encodeURIComponent(e);
   if (b.action === 'retirer') { await base(ici, 'DELETE', undefined, 'return=minimal'); return rend({ok:true}); }
   if (b.action !== 'abonner') return rend({erreur:'action'}, 400);
-  const sujets = SUJETS.map(s => s[0]).filter(s => Array.isArray(b.sujets) && b.sujets.includes(s)), p256dh = String(b.p256dh || ''), auth = String(b.auth || '');
-  if (!sujets.length || !/^[\w-]{80,120}$/.test(p256dh) || !/^[\w-]{16,60}$/.test(auth)) return rend({erreur:'demande'}, 400);
-  if ((await base(ici + '&select=endpoint')).length) { await base(ici, 'PATCH', {sujets, p256dh, auth}, 'return=minimal'); return rend({ok:true}); }
-  if ((await base('abonnes?select=endpoint&limit=30&at=gt.' + new Date(Date.now() - 6e4).toISOString())).length >= 30) return rend({erreur:'trop'}, 429);
-  const a = {endpoint:e, p256dh, auth, sujets}; await base('abonnes', 'POST', a, 'return=minimal');
-  const ok = await envoie(a, {titre:'C’est activé !', texte:'Une notif par jour au maximum, sur un article de tes sujets.', url:''}); if (!ok) await base(ici, 'DELETE', undefined, 'return=minimal');
+  const p256dh = String(b.p256dh || ''), auth = String(b.auth || ''), proprio = b.proprio === true, fil = proprio ? null : String(b.fil || ''), page = ['journal','soiree'].includes(b.page) ? b.page : '';
+  if (!/^[\w-]{80,120}$/.test(p256dh) || !/^[\w-]{16,60}$/.test(auth) || (!proprio && !UUID.test(fil!))) return rend({erreur:'demande'}, 400);
+  if (proprio ? !(await proprietaire(req)) : !(await base('threads?select=id&id=eq.' + fil)).length) return rend({erreur:'refus'}, 403);
+  const a = {endpoint:e, p256dh, auth, proprio, fil, page};
+  if ((await base(ici + '&select=endpoint')).length) { await base(ici, 'PATCH', a, 'return=minimal'); return rend({ok:true}); }
+  if (!proprio && ((await base('appareils?select=endpoint&limit=5&fil=eq.' + fil)).length >= 5 || (await base('appareils?select=endpoint&limit=30&at=gt.' + new Date(Date.now() - 6e4).toISOString())).length >= 30)) return rend({erreur:'trop'}, 429);
+  await base('appareils', 'POST', a, 'return=minimal');
+  const ok = await envoie(a, {titre:'C’est activé !', texte:proprio ? 'Tu recevras une notif à chaque message.' : 'Tu recevras une notif à chaque réponse.', page}).catch(() => false); if (!ok) await base(ici, 'DELETE', undefined, 'return=minimal');
   return ok ? rend({ok:true}) : rend({erreur:'envoi'}, 502);
 }
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', {headers:CORS});
   try {
-    if (req.method === 'POST') { const t = await req.text(); return t.length > 5000 ? rend({erreur:'demande'}, 413) : await demande(JSON.parse(t)); }
+    if (req.method === 'POST') { const t = await req.text(); return t.length > 5000 ? rend({erreur:'demande'}, 413) : await demande(JSON.parse(t), req); }
     if (new URL(req.url).searchParams.has('cle')) return rend({cle:(await mesCles()).publicKey});
   } catch (e) { console.error(String(e)); return rend({erreur:e instanceof SyntaxError ? 'demande' : 'serveur'}, e instanceof SyntaxError ? 400 : 500); }
   await journal();

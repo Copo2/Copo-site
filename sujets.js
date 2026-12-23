@@ -1,7 +1,5 @@
 // Sujets au choix du visiteur : clé, nom, groupe, rubriques où chercher, mots dans le titre ou le lien.
-// La fonction « news » contient la même liste pour choisir les notifs.
 const SUJETS = [
-  ['une','Les grandes news','À la une',['une'],null],
   ['tech','Toute la tech','Tech',['tech'],null],
   ['ia','IA','Tech',['tech'],/\bia\b|openai|chatgpt|\bgpt\b|\bclaude\b|anthropic|gemini|mistral|\bllm\b|intelligence artificielle/i],
   ['cyber','Cybersécurité','Tech',['tech'],/cyber|pirat|\bhack|faille|fuite de donn|surveillance|mots? de passe|vie priv[ée]e|adresses? ip\b/i],

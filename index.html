@@ -72,7 +72,8 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;
 .tabs .reg{display:flex;align-items:center;gap:8px;background:#fff;box-shadow:inset 0 0 0 2px var(--k)}.tabs .reg svg{width:20px;height:20px;pointer-events:none}.rien{grid-column:1/-1;margin:0;font-size:19px;max-width:28em}
 dialog.clair,dialog.clair::backdrop{background:#fff;color:var(--k)}.clair .play{align-content:start;justify-items:stretch;text-align:left;width:min(100%,680px);margin:0 auto;gap:22px}.clair .x{background:var(--g)}.clair h2{font-size:clamp(34px,9vw,56px)}.clair h3{font-size:20px;margin-bottom:10px}.clair p{margin:0}
 .puces{display:flex;flex-wrap:wrap;gap:8px}.play .puces .btn{background:var(--g);color:var(--k);min-height:50px;padding:8px 18px}.play .puces [aria-pressed=true]{background:var(--k);color:#fff}
-.notif{background:var(--g);border-radius:26px;padding:20px;display:grid;gap:12px;justify-items:start}.play .notif .btn{background:#1a7f37;color:#fff}.play .notif .btn.non{background:#fff;color:var(--k)}.notif [role=alert]:empty{display:none}.play .fini{background:var(--k);color:#fff}
+.play .fini{background:var(--k);color:#fff}
+.prev{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.prev:empty{display:none}.chat .prev .btn{background:#fff;color:var(--k);width:100%}.prev button:not(.btn){text-decoration:underline;font-weight:700;min-height:44px}.prev small{flex:1 1 200px}
 .btn[data-installe],.poser .btn{background:#1a7f37;color:#fff}.invite .opts{justify-content:flex-start}
 .etapes{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:e}.etapes li{counter-increment:e;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:14px;background:var(--g);border-radius:20px;padding:12px 14px;font-size:19px;font-weight:700;line-height:1.2;min-height:76px}.etapes li::before{content:counter(e);width:34px;height:34px;border-radius:50%;background:var(--k);color:#fff;display:grid;place-items:center;font-size:17px}.etapes small{display:block;font-weight:500;font-size:15px;color:var(--m);margin-top:2px}.etapes i{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#fff;font-style:normal;color:#0a66c2}.etapes svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .play .appli{display:flex;align-items:center;gap:16px;text-align:left}.appli img,.poser img{width:72px;height:72px;border-radius:17px;box-shadow:0 0 0 1px #0002;flex:none}.play .appli h2{font-size:clamp(28px,8vw,40px)}.play .deja{margin:0;font-size:16px;color:var(--m)}
@@ -90,18 +91,18 @@ dialog.clair,dialog.clair::backdrop{background:#fff;color:var(--k)}.clair .play{
 <body>
 <div id="pro"><header class="hero" id="une"><div class="top"><h1 class="logo" aria-label="!"><svg viewBox="0 0 30 100" aria-hidden="true"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg></h1><span class="live"><i></i><span id="up">Chargement</span></span></div><div class="slides" id="lead" tabindex="0" aria-label="À la une"></div><div class="dots" id="dots"></div></header>
 <main>
-<section class="feed" id="fil"><div class="invite" id="invite"><p><b>Un journal à ton goût</b>Choisis tes sujets, et reçois une notif quand il y a du neuf.</p><div class="opts"><button class="btn w" data-sujets>Choisir mes sujets</button><button class="btn go" data-installe hidden>Télécharger l’appli</button></div></div><div class="tabs" id="tabs"></div><div class="wall" id="list"></div><button class="btn more" id="more" hidden>Voir plus de news</button><div class="poser" data-installe hidden><img src="appli/journal.png" alt=""><p><b>L’appli du journal</b>Gratuite. Elle s’ouvre toujours sur les news.</p><button class="btn go">Télécharger</button></div></section>
+<section class="feed" id="fil"><div class="invite" id="invite"><p><b>Un journal à ton goût</b>Choisis tes sujets, et retrouve-les dans « Pour toi ».</p><div class="opts"><button class="btn w" data-sujets>Choisir mes sujets</button><button class="btn go" data-installe hidden>Télécharger l’appli</button></div></div><div class="tabs" id="tabs"></div><div class="wall" id="list"></div><button class="btn more" id="more" hidden>Voir plus de news</button><div class="poser" data-installe hidden><img src="appli/journal.png" alt=""><p><b>L’appli du journal</b>Gratuite. Elle s’ouvre toujours sur les news.</p><button class="btn go">Télécharger</button></div></section>
 <section class="art" id="tableau"><img id="im" loading="lazy" alt=""><div><p id="tt">Le tableau du jour</p><h2 id="ti"></h2><p id="dd"></p><a class="btn" id="met" target="_blank" rel="noopener">Voir le tableau au Met</a></div></section>
 <section class="recette" id="recette"><img id="ri" loading="lazy" alt=""><div><p>La recette du jour</p><h2 id="rn"></h2><p id="rt"></p><details><summary class="btn">Voir la recette</summary><div class="rec"><div><h3>Ingrédients</h3><ul id="rl"></ul></div><div><h3>Préparation</h3><ol id="re"></ol></div></div></details></div></section>
 <div id="blocs"></div>
 </main></div>
 <main id="soir" class="soir" hidden><h1 class="logo" aria-label="!"><svg viewBox="0 0 30 100" aria-hidden="true"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg></h1><h2 id="st" hidden></h2><p id="ss" hidden></p><div class="games" id="games"></div><div class="poser" data-installe hidden><img src="appli/soiree.png" alt=""><p><b>L’appli de la soirée</b>Gratuite. Elle reste toujours en soirée.</p><button class="btn go">Télécharger</button></div></main>
-<section class="talk" id="contact"><div><h2 id="ct" hidden></h2><div class="ways" id="ways"></div></div><div class="chat" id="chat"></div><p class="mini">Ton nom, ton contact, tes messages et tes scores ne sont lus que par <span id="qui">un jeune cadre dynamique en quête de succès</span>, pour te répondre et suivre les jeux. Ils sont hébergés en Europe et supprimés sur simple demande. Pour les notifs, seuls tes sujets et l’adresse technique de ton navigateur sont gardés, jusqu’à ce que tu les coupes.</p></section>
+<section class="talk" id="contact"><div><h2 id="ct" hidden></h2><div class="ways" id="ways"></div></div><div class="chat" id="chat"></div><p class="mini">Ton nom, ton contact, tes messages et tes scores ne sont lus que par <span id="qui">un jeune cadre dynamique en quête de succès</span>, pour te répondre et suivre les jeux. Ils sont hébergés en Europe et supprimés sur simple demande. Pour les notifs, l’adresse technique de ton navigateur est gardée jusqu’à ce que tu les coupes.</p></section>
 <nav class="dock" id="dock" aria-label="Rubriques et contact"></nav>
 <button class="fresh" id="fresh" hidden></button>
 <dialog id="dlg"><button class="btn w s x" id="quit">Fermer</button><div class="play" id="play"></div></dialog>
 <script src="store.js?10"></script>
-<script src="sujets.js?10"></script>
+<script src="sujets.js?11"></script>
 <script src="photos.js?10"></script>
 <script src="tableaux.js"></script>
 <script src="recettes.js"></script>
@@ -152,7 +153,7 @@ function photo(x) {
   const hit = (x.k === 'sport' ? SPORTS : x.k === 'une' ? UNES : THEMES).find(([k, r]) => P[k]?.length && r.test(x.k === 'sport' ? x.title + ' ' + x.link : x.title)), order = [...(hit ? [hit[0]] : []), ...(x.k === 'sport' ? ['sport'] : x.k === 'tech' ? ['code','argent','mobile'] : x.k === 'une' ? ['monde','ville','politique'] : ['expo','ville','scene','livre'])];
   const pool = order.flatMap(k => P[k] || []), c = 'photos/' + (pool.find(p => !used.has('photos/' + p)) || pool[given.size % pool.length]); used.add(c); given.set(x.link, c); return c;
 }
-const seen = localStorage.getItem('nils-vu') || ''; const CLOCHE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7v5l2 3.500H3L5 14V9a7 7 0 0 1 7-7zM9 19h6a3 3 0 0 1-6 0z"/></svg>'; let D = null, next = null, max = 11, fresh = new Set();
+const seen = localStorage.getItem('nils-vu') || ''; let D = null, next = null, max = 11, fresh = new Set();
 // Sujets choisis par le visiteur, gardés sur son appareil
 let mes = []; try { const x = JSON.parse(localStorage.getItem('copo-sujets')); if (Array.isArray(x)) mes = SUJETS.map(s => s[0]).filter(k => x.includes(k)); } catch {}
 let tab = mes.length ? 'toi' : 'tout'; const aime = x => SUJETS.some(s => mes.includes(s[0]) && parle(x, x.k, s));
@@ -171,7 +172,7 @@ function draw(keep) {
   const une = (D.une || []).map(x => L.find(y => y.k === 'une' && y.link === x.link)).filter(Boolean), gros = une.length > 4 ? une : [te[0], sp[0], cu[0], te[1], cu[1], te[2], sp[1], cu[2], te[3], sp[2], cu[3]], top = unique([pin, ...gros]).slice(0, 5);
   if (!keep) { $('#lead').innerHTML = top.map((x, i) => card(x, 'sl', `${img(x, i)}<div><p>${esc(x.source)}, ${ago(x.at)}</p><h2>${esc(x.title)}</h2>${read(x, 'w')}</div>`)).join(''); $('#dots').innerHTML = top.map((x, i) => `<button data-s="${i}" aria-label="Info ${i + 1}" aria-current="${!i}"><i></i></button>`).join(''); $('#lead').scrollLeft = 0; }
   $('#invite').hidden = mes.length > 0; if (tab === 'toi' && !mes.length) tab = 'tout';
-  $('#tabs').innerHTML = [...(mes.length ? [['toi','Pour toi']] : []),['tout','À la une'],['tech','Tech'],['art','Art'],['culture','Culture'],['sport','Sport'],...(C.posts.length ? [['nils','Nils']] : [])].filter(([k]) => !C.off.includes(k) && (!['sport','art'].includes(k) || L.some(x => x.k === k))).map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === tab}">${t}</button>`).join('') + (mes.length ? `<button class="reg" data-sujets>${CLOCHE}Mes sujets</button>` : '');
+  $('#tabs').innerHTML = [...(mes.length ? [['toi','Pour toi']] : []),['tout','À la une'],['tech','Tech'],['art','Art'],['culture','Culture'],['sport','Sport'],...(C.posts.length ? [['nils','Nils']] : [])].filter(([k]) => !C.off.includes(k) && (!['sport','art'].includes(k) || L.some(x => x.k === k))).map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === tab}">${t}</button>`).join('') + (mes.length ? `<button class="reg" data-sujets>Mes sujets</button>` : '');
   const R = tab === 'tout' ? unique([...de('nils'), ...gros]).filter(x => !top.some(y => y.link === x.link)) : tab === 'toi' ? unique(L.filter(aime)) : de(tab);
   $('#list').innerHTML = R.slice(0, max).map(x => card(x, 'it', `<span class="f">${img(x, 1)}</span><h3>${esc(x.title)}</h3>${x.text ? `<p>${esc(x.text)}</p>` : ''}<span class="meta">${fresh.has(x.link) || seen && new Date(x.at) > new Date(seen) ? '<em>Nouveau</em>' : ''}${esc(x.source)}, ${ago(x.at)}${x.medias > 2 ? `. ${x.medias} médias en parlent` : ''}</span>${read(x, 's')}`)).join('') || (tab === 'toi' ? '<p class="rien">Rien de neuf sur tes sujets pour l’instant. Le reste est dans « À la une ».</p>' : '');
   $('#more').hidden = R.length <= max; stamp();
@@ -208,12 +209,11 @@ function quiz(q, i = 0, s = 0) {
     return show(el('div', 'xl', `${s} sur ${N}`), f, B('Rejouer', 'btn', () => quiz(q))); }
   const c = q.questions[i], r = el('div', 'opts'), o = el('p', '', `Question ${i + 1} sur ${N}`); o.setAttribute('aria-live', 'polite');
   c.a.forEach((a, k) => r.append(B(a, 'btn', async () => { [...r.children].forEach((b, j) => { b.disabled = true; b.classList.toggle('on', j === c.ok); }); o.textContent = k === c.ok ? 'Exact !' : `Raté, c’était ${c.a[c.ok]}.`; await wait(1300); if (r.isConnected && dlg.open) quiz(q, i + 1, s + (k === c.ok)); }))); show(o, el('div', 'xl', c.q), r); }
-// Mes sujets et les notifs
+// Notifs de réponse et téléchargement
 const NEWS = API + '/functions/v1/news', IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 let cle = null; const lisCle = () => cle ||= fetch(NEWS + '?cle').then(r => r.ok ? r.json() : Promise.reject()).then(d => Uint8Array.from(atob(d.cle.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))).catch(e => { cle = null; throw e; });
 const poste = async b => { const r = await fetch(NEWS, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(b)}); if (!r.ok) throw new Error('notifs ' + r.status); };
 const abonne = async () => { try { return await (await navigator.serviceWorker.getRegistration('./'))?.pushManager.getSubscription() || null; } catch { return null; } };
-const inscrit = s => { const j = s.toJSON(); return poste({action:'abonner', endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, sujets:mes}); };
 // Télécharger l'appli : le navigateur l'installe directement (Android, Chrome, Edge). Apple ne le permet pas : deux gestes à montrer.
 let pose = null; const NAVIGO = navigator.userAgent, ANDROID = /android/i.test(NAVIGO), peutPoser = () => !APERCU && !INSTALLE && (!!pose || IOS || ANDROID || /edg\/|chrome\//i.test(NAVIGO)), boutons = () => document.querySelectorAll('[data-installe]').forEach(b => b.hidden = !peutPoser());
 const entete = t => { const d = el('div', 'appli'), i = el('img'); i.src = night ? 'appli/soiree.png' : 'appli/journal.png'; i.alt = ''; d.append(i, el('h2', '', t)); return d; }, clair = (...n) => { show(...n); dlg.className = 'clair'; dlg.scrollTop = 0; };
@@ -242,32 +242,11 @@ async function installe() {
   // Certains navigateurs annulent sans rien afficher : personne ne répond en moins d'une demi-seconde
   try { c = await p.prompt() || await p.userChoice; } catch {} if (!c || c.outcome !== 'accepted' && performance.now() - t0 < 500) guide(); boutons();
 }
-const boutonPose = () => { const b = B('Télécharger l’appli', 'btn', installe); b.dataset.installe = ''; b.onclick = null; b.hidden = !peutPoser(); return b; };
 document.addEventListener('click', e => { if (e.target.closest('[data-installe]')) installe(); });
-let envoiSujets = 0;
 function sujets() {
-  const N = el('div', 'notif'), groupes = ['Tech','Culture','Sport'].filter(g => !C.off.includes(g.toLowerCase())).map(g => { const d = el('div'), p = el('div', 'puces'); d.append(el('h3', '', g), p);
-    p.append(...SUJETS.filter(s => s[2] === g).map(s => { const b = B(s[1], 'btn', () => { mes = mes.includes(s[0]) ? mes.filter(k => k !== s[0]) : [...mes, s[0]]; b.setAttribute('aria-pressed', mes.includes(s[0])); tab = mes.length ? 'toi' : 'tout'; max = 11; if (!APERCU) garde('copo-sujets', mes); draw(); clearTimeout(envoiSujets); envoiSujets = setTimeout(async () => { const a = !APERCU && await abonne(); try { if (a && mes.length) await inscrit(a); else if (a) await coupe(a); } catch {} if (N.isConnected) notifs(N); }, 700); }); b.setAttribute('aria-pressed', mes.includes(s[0])); return b; })); return d; });
-  show(el('h2', '', 'Qu’est-ce qui t’intéresse ?'), ...groupes, N, B('Voir mon journal', 'btn fini', () => { dlg.close(); $('#fil').scrollIntoView(); })); dlg.className = 'clair'; dlg.scrollTop = 0; notifs(N);
-}
-const coupe = async a => { await poste({action:'retirer', endpoint:a.endpoint}); await a.unsubscribe(); };
-async function notifs(N, erreur = '') {
-  const titre = el('h3', '', 'Recevoir les notifs'), dit = el('p', '', 'Une par jour au maximum, vers 18 h, sur un article de tes sujets.'), err = el('p', '', erreur); err.setAttribute('role', 'alert');
-  if (IOS && !INSTALLE) return N.replaceChildren(titre, el('p', '', 'Une par jour au maximum, sur tes sujets. Elles arrivent dans l’appli.'), boutonPose());
-  if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) {
-
-    return N.replaceChildren(titre, el('p', '', IOS ? 'Il faut une version plus récente d’iOS (16.4 ou plus).' : 'Ce navigateur ne gère pas les notifs. Essaie avec Chrome, Edge, Firefox ou Safari.'));
-  }
-  if (Notification.permission === 'denied') return N.replaceChildren(titre, el('p', '', 'Tu les as bloquées pour ce site. Autorise-les dans les réglages de ton navigateur ou de ton téléphone, puis reviens ici.'));
-  const a = await abonne(); if (!N.isConnected) return; if (!a) lisCle().catch(() => {});
-  const b = a ? B('Couper les notifs', 'btn non', async () => { b.disabled = true; try { await coupe(a); notifs(N); } catch { notifs(N, 'Ça n’a pas marché. Réessaie dans un instant.'); } })
-    : B('Activer les notifs', 'btn', async () => {
-      if (APERCU) return void (err.textContent = 'C’est un aperçu : ouvre ton site pour les activer.'); if (!mes.length) return void (err.textContent = 'Choisis d’abord au moins un sujet.');
-      b.disabled = true; b.textContent = 'Activation…'; let s = null;
-      try { if (await Notification.requestPermission() !== 'granted') return notifs(N, Notification.permission === 'denied' ? '' : 'Il faut accepter la demande de ton navigateur.');
-        await navigator.serviceWorker.register('sw.js'); const reg = await navigator.serviceWorker.ready; s = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:await lisCle()}); await inscrit(s); notifs(N); }
-      catch { await s?.unsubscribe().catch(() => {}); notifs(N, 'Ça n’a pas marché. Réessaie dans un instant.'); } });
-  if (a) { titre.textContent = 'Notifs activées'; } N.replaceChildren(titre, dit, b, err, boutonPose());
+  const groupes = ['Tech','Culture','Sport'].filter(g => !C.off.includes(g.toLowerCase())).map(g => { const d = el('div'), p = el('div', 'puces'); d.append(el('h3', '', g), p);
+    p.append(...SUJETS.filter(s => s[2] === g).map(s => { const b = B(s[1], 'btn', () => { mes = mes.includes(s[0]) ? mes.filter(k => k !== s[0]) : [...mes, s[0]]; b.setAttribute('aria-pressed', mes.includes(s[0])); tab = mes.length ? 'toi' : 'tout'; max = 11; if (!APERCU) garde('copo-sujets', mes); draw(); }); b.setAttribute('aria-pressed', mes.includes(s[0])); return b; })); return d; });
+  show(el('h2', '', 'Qu’est-ce qui t’intéresse ?'), ...groupes, B('Voir mon journal', 'btn fini', () => { dlg.close(); $('#fil').scrollIntoView(); })); dlg.className = 'clair'; dlg.scrollTop = 0;
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-sujets]')) sujets(); });
 // Quizz de soirée : 7 cartes de jeu et 3 questions très pointues toutes les 10 cartes, sans fin
@@ -348,10 +327,28 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-do]'
   if (t === 'quiz') b.dataset.q === 'q1' && night ? soiree() : quiz(b.dataset.q === 'q1' ? quizzDuJour(C.cartes.quiz) : structuredClone(C.quizzes.find(q => q.id === b.dataset.q))); });
 const secs = ['fil','tableau','recette']; addEventListener('scroll', () => { if (night) return; const k = secs.filter(s => !$('#' + s).hidden && $('#' + s).getBoundingClientRect().top < innerHeight * .45).pop(), out = $('#contact').getBoundingClientRect().top < innerHeight * .45; document.querySelectorAll('.dock a:not(.ic)').forEach(l => l.classList.toggle('on', !out && l.hash === '#' + k)); }, {passive:true});
 // Messagerie interne
+// Une notif quand la réponse arrive, seulement si la personne le demande
+let sonne = null, essai = '';
+const PEUT = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const etatNotif = async () => { sonne = PEUT && Notification.permission === 'granted' && !!(await abonne()) && localStorage.getItem('copo-notif') === id(); prev(); };
+function prev() {
+  const z = $('#prev'); if (!z || APERCU) return; const p = x => el('small', '', x), bt = (x, c, f) => { const b = B(x, c, f); b.type = 'button'; return b; };
+  if (IOS && !INSTALLE) { const b = bt('Télécharger l’appli', '', null); b.dataset.installe = ''; b.onclick = null; return z.replaceChildren(...(T.length ? [] : [p('Pour recevoir une notif quand je réponds, écris-moi depuis l’appli.'), b])); }
+  if (!PEUT || !T.length) return z.replaceChildren();
+  if (Notification.permission === 'denied') return z.replaceChildren(p('Les notifs sont bloquées pour ce site. Tu peux les autoriser dans les réglages de ton téléphone ou de ton navigateur.'));
+  if (sonne) return z.replaceChildren(p('Tu recevras une notif quand je réponds.'), bt('Couper', '', async e => { e.target.disabled = true; try { const a = await abonne(); if (a) { await poste({action:'retirer', endpoint:a.endpoint}); await a.unsubscribe(); } localStorage.removeItem('copo-notif'); essai = ''; } catch { essai = 'Ça n’a pas marché. Réessaie dans un instant.'; } etatNotif(); }));
+  z.replaceChildren(bt('Recevoir une notif quand je réponds', 'btn', async e => {
+    const b = e.target, k = id(); b.disabled = true; b.textContent = 'Activation…'; essai = ''; let s = null;
+    try { if (await Notification.requestPermission() !== 'granted') { if (Notification.permission !== 'denied') essai = 'Il faut accepter la demande de ton navigateur.'; return prev(); }
+      await navigator.serviceWorker.register('sw.js'); const reg = await navigator.serviceWorker.ready; s = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:await lisCle()}); const j = s.toJSON();
+      await poste({action:'abonner', endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, fil:k, page:INSTALLE ? night ? 'soiree' : 'journal' : ''}); localStorage.setItem('copo-notif', k); }
+    catch { await s?.unsubscribe().catch(() => {}); essai = 'Ça n’a pas marché. Réessaie dans un instant.'; } etatNotif(); }), ...(essai ? [p(essai)] : []));
+}
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.fil) { if (dlg.open) dlg.close(); sync().catch(() => {}); $('#contact').scrollIntoView(); } });
 const box = $('#chat'), id = () => localStorage.getItem('copo-thread'); let T = [];
 function chat() {
   const v = $('#t')?.value || '', on = document.activeElement?.id === 't';
-  box.innerHTML = `<div class="b" id="hello">${esc(ton(C.page.intro))}</div>` + T.map(m => `<div class="b${m.me ? '' : ' v'}">${esc(m.text)}</div>`).join('') + `<form>${T.length ? '' : '<input id="n" maxlength="60" autocomplete="name" placeholder="Ton nom" aria-label="Ton nom"><textarea id="c" rows="2" maxlength="120" placeholder="Ton identifiant sur le canal de communication de ton choix" aria-label="Ton identifiant sur le canal de communication de ton choix, facultatif"></textarea>'}<textarea id="t" required maxlength="2000" placeholder="Ton message" aria-label="Ton message"></textarea><p id="e" role="alert"></p><button class="btn">Envoyer</button>${T.length ? '<small>La réponse s’affichera ici, sur cet appareil.</small>' : ''}</form>`;
+  box.innerHTML = `<div class="b" id="hello">${esc(ton(C.page.intro))}</div>` + T.map(m => `<div class="b${m.me ? '' : ' v'}">${esc(m.text)}</div>`).join('') + `<form>${T.length ? '' : '<input id="n" maxlength="60" autocomplete="name" placeholder="Ton nom" aria-label="Ton nom"><textarea id="c" rows="2" maxlength="120" placeholder="Ton identifiant sur le canal de communication de ton choix" aria-label="Ton identifiant sur le canal de communication de ton choix, facultatif"></textarea>'}<textarea id="t" required maxlength="2000" placeholder="Ton message" aria-label="Ton message"></textarea><p id="e" role="alert"></p><button class="btn">Envoyer</button>${T.length ? '<small>La réponse s’affichera ici, sur cet appareil.</small>' : ''}<div class="prev" id="prev"></div></form>`; prev();
   $('#t').value = v; if (on) $('#t').focus();
 }
 async function sync() { if (APERCU || !id() || document.hidden) return; const k = id(), m = await rpc('read_thread', {p_thread:k}); if (k !== id() || JSON.stringify(m) === JSON.stringify(T)) return; if (!m.length) localStorage.removeItem('copo-thread'); T = m; chat(); }
@@ -368,7 +365,7 @@ if (APERCU) {
   document.addEventListener('click', e => { const a = e.target.closest('a'); if (a && !a.getAttribute('href')?.startsWith('#')) e.preventDefault(); }, true);
   parent.postMessage({pret:true}, location.origin);
 }
-boutons(); chat(); settings(); sync().catch(() => {}); config().then(() => { const b = new URLSearchParams(location.search).get('bingo'); if (/^[0-9a-f-]{36}$/i.test(b || '')) partie(b); if (ICI.has('poser') && !INSTALLE && night) { history.replaceState(null, '', '?soiree'); guide(); } return load(); }).then(() => load(true, true));
+boutons(); chat(); settings(); etatNotif(); sync().catch(() => {}).then(() => { if (location.hash === '#contact') $('#contact').scrollIntoView(); }); config().then(() => { const b = new URLSearchParams(location.search).get('bingo'); if (/^[0-9a-f-]{36}$/i.test(b || '')) partie(b); if (ICI.has('poser') && !INSTALLE && night) { history.replaceState(null, '', '?soiree'); guide(); } return load(); }).then(() => load(true, true));
 setInterval(() => sync().catch(() => {}), 10000); setInterval(() => document.hidden || config(), 15000); setInterval(() => document.hidden || load(true), 120000); setInterval(stamp, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { config(); load(true); } });
 if (!APERCU && location.hostname.endsWith('github.io') && !sessionStorage.getItem('copo-seen')) { sessionStorage.setItem('copo-seen', 1); rpc('count_visit').catch(() => {}); }
