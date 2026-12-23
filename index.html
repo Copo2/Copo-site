@@ -109,7 +109,7 @@ function photo(x) {
 }
 const seen = localStorage.getItem('nils-vu') || ''; let D = null, next = null, tab = 'tout', max = 11, fresh = new Set();
 const ago = t => { const m = Math.max(0, Math.floor((Date.now() - new Date(t)) / 6e4)); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.floor(m / 60)} h` : m < 2880 ? 'hier' : `il y a ${Math.floor(m / 1440)} jours`; };
-const feed = d => ['tech','culture'].flatMap(k => d[k].map(x => ({...x, k})));
+const feed = d => ['tech','culture'].flatMap(k => d[k].map(x => ({...x, k}))).filter((x, i, a) => a.findIndex(y => y.link === x.link) === i);
 const all = d => [...C.posts.map(p => ({...p, k:'nils', source:'Nils', url:safeUrl(p.link || ''), link:'post:' + p.id})), ...feed(d)].filter(x => !C.hidden.includes(x.link) && !C.off.includes(x.k)).sort((x, y) => new Date(y.at) - new Date(x.at));
 const card = (x, cls, inside) => { const u = x.k === 'nils' ? x.url : safeUrl(x.link); return u ? `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${inside}</a>` : `<div class="${cls}">${inside}</div>`; };
 const read = (x, cls) => x.k !== 'nils' || x.url ? `<span class="btn ${cls}">Lire l’article</span>` : '';
@@ -124,13 +124,13 @@ function draw(keep) {
   $('#more').hidden = R.length <= max; stamp();
 }
 const stamp = () => { if (D) $('#up').textContent = 'Actualisé ' + ago(D.at); };
-async function load() {
-  const d = await getNews();
+async function load(live, first) {
+  const d = await getNews(live);
   if (!d) { if (!D) { $('#lead').innerHTML = '<div class="sl"><div><h2>Les news font une pause</h2></div></div>'; $('#up').textContent = 'Hors ligne'; } return; }
   if (!D) { D = d; localStorage.setItem('nils-vu', new Date().toISOString()); return draw(); }
   if (new Date(d.at) < new Date(D.at)) return;
   const old = new Set(feed(D).map(x => x.link)), add = feed(d).filter(x => !old.has(x.link) && !C.hidden.includes(x.link));
-  if (add.length && !night) { next = d; $('#fresh').textContent = add.length > 1 ? `${add.length} nouvelles infos` : '1 nouvelle info'; $('#fresh').hidden = false; } else D = d;
+  if (first && !night && scrollY < 80 && lead.scrollLeft < 5) { D = d; draw(); } else if (add.length && !night) { next = d; $('#fresh').textContent = add.length > 1 ? `${add.length} nouvelles infos` : '1 nouvelle info'; $('#fresh').hidden = false; } else D = d;
   stamp();
 }
 $('#fresh').onclick = () => { const old = new Set(feed(D).map(x => x.link)); fresh = new Set(feed(next).map(x => x.link).filter(l => !old.has(l))); D = next; next = null; $('#fresh').hidden = true; draw(); $('#une').scrollIntoView(); };
@@ -183,9 +183,9 @@ async function sync() { if (!id() || document.hidden) return; const k = id(), m 
 box.addEventListener('submit', async e => { e.preventDefault(); const b = box.querySelector('button'), text = $('#t').value.trim(); if (!text || b.disabled) return; b.disabled = true;
   try { localStorage.setItem('copo-thread', await rpc('send_message', {p_text:text, p_name:$('#n')?.value.trim() || '', p_contact:$('#c')?.value.trim() || '', p_thread:id()})); $('#t').value = ''; T = [...T, {me:false, text, at:new Date().toISOString()}]; chat(); }
   catch (x) { $('#e').textContent = /^trop/.test(x.message) ? 'Trop d’envois à la fois. Réessaie dans une minute.' : 'Le message n’est pas parti. Vérifie ta connexion et réessaie.'; b.disabled = false; } });
-chat(); settings(); sync().catch(() => {}); config().then(load);
-setInterval(() => sync().catch(() => {}), 10000); setInterval(() => document.hidden || config(), 15000); setInterval(() => document.hidden || load(), 120000); setInterval(stamp, 20000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { config(); load(); } });
+chat(); settings(); sync().catch(() => {}); config().then(() => load()).then(() => load(true, true));
+setInterval(() => sync().catch(() => {}), 10000); setInterval(() => document.hidden || config(), 15000); setInterval(() => document.hidden || load(true), 120000); setInterval(stamp, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { config(); load(true); } });
 if (location.hostname.endsWith('github.io') && !sessionStorage.getItem('copo-seen')) { sessionStorage.setItem('copo-seen', 1); rpc('count_visit').catch(() => {}); }
 }
 </script>

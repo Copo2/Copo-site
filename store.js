@@ -17,10 +17,11 @@ const rpc = (name, body = {}) => api('/rest/v1/rpc/' + name, {method:'POST', bod
 // Réglages du site : complète les anciens enregistrements
 const MAIL = 'nils.vancaeneghem@losam.fr', LINKEDIN = 'https://www.linkedin.com/in/nils-van-caeneghem-347257198/';
 const tidy = d => ({nightUntil:0, pin:null, hidden:[], posts:[], art:'', blocs:[], off:[], css:'', ...d, textes:d.textes || {}, buttons:d.buttons.map(b => b.url === 'mailto:nils.vancaeneghem@edu.em-lyon.com' ? {...b, url:'mailto:' + MAIL} : b)});
-// News : fil mis à jour par GitHub (branche actus), sinon copie du site
+// News : d'abord la dernière copie connue, puis (live) la fonction Supabase qui lit les flux, à 10 minutes près
 const ROOT = new URL('.', document.currentScript.src).href;
-async function getNews() {
+async function getNews(live) {
   const urls = [ROOT + 'journal.json']; if (location.hostname.endsWith('github.io')) urls.unshift('https://raw.githubusercontent.com/Copo2/Copo-site/actus/journal.json');
-  for (const u of urls) try { const r = await fetch(u, {cache:'no-cache'}); if (r.ok) { const d = await r.json(); if (d.tech.length + d.culture.length) return d; } } catch {}
+  if (live) urls.unshift(API + '/functions/v1/news');
+  for (const u of urls) try { const r = await fetch(u, {cache:live ? 'default' : 'no-cache', signal:AbortSignal.timeout(15000)}); if (r.ok) { const d = await r.json(); if (d.tech.length + d.culture.length) return d; } } catch {}
   return null;
 }
