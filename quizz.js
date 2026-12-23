@@ -153,5 +153,6 @@ Quel animal marche de côté comme après une soirée ?|Le crabe|Le homard|Le pi
 Quel animal n’a pas de cerveau mais s’en sort très bien ?|La méduse|Le dauphin|Le corbeau
 `.trim().split('\n').map(l => l.split('|'));
 // Questions du jour, les mêmes pour tout le monde, nouvelles à minuit
-const quizzDuJour = (d = new Date()) => { const j = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), n = Math.floor(QUIZZ.length / 5);
-  return {title:'Quizz du jour', questions:QUIZZ.slice(j % n * 5, j % n * 5 + 5).map(([q, ...a], i) => { const ok = (j + i * 2) % 3, w = a.slice(1); w.splice(ok, 0, a[0]); return {q, a:w, ok}; })}; };
+// Avec des questions ajoutées depuis l'appli (plus), deux d'entre elles remplacent deux questions du jour
+const quizzDuJour = (plus = [], d = new Date()) => { const j = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), n = Math.floor(QUIZZ.length / 5);
+  return {title:'Quizz du jour', questions:[...plus.slice(0, 2).map((_, i) => plus[(j * 2 + i) % plus.length]), ...QUIZZ.slice(j % n * 5, j % n * 5 + 5)].slice(0, 5).map(([q, ...a], i) => { const ok = (j + i * 2) % 3, w = a.slice(1); w.splice(ok, 0, a[0]); return {q, a:w, ok}; })}; };

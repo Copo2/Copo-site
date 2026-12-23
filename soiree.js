@@ -331,11 +331,13 @@ Quel est le nom du point le plus isolé des océans ?|Le point Nemo|Le point Zé
 `)};
 SOIREE.niche = SOIREE.niche.map(l => l.split('|')); SOIREE.prefere = SOIREE.prefere.map(l => l.split('|'));
 // Tirage au hasard sans revoir une carte sur ce téléphone tant que la liste n'est pas finie
-const pioche = k => {
+const tirer = (cle, liste) => {
   let vus = {}; try { vus = JSON.parse(localStorage.getItem('copo-cartes')) || {}; } catch {}
-  let deja = Array.isArray(vus[k]) ? vus[k] : [], reste = SOIREE[k].map((_, i) => i).filter(i => !deja.includes(i));
-  if (!reste.length) { reste = SOIREE[k].map((_, i) => i); deja = []; }
-  const i = reste[Math.floor(Math.random() * reste.length)]; vus[k] = [...deja, i];
+  let deja = Array.isArray(vus[cle]) ? vus[cle] : [], reste = liste.map((_, i) => i).filter(i => !deja.includes(i));
+  if (!reste.length) { reste = liste.map((_, i) => i); deja = []; }
+  const i = reste[Math.floor(Math.random() * reste.length)]; vus[cle] = [...deja, i];
   try { localStorage.setItem('copo-cartes', JSON.stringify(vus)); } catch {}
-  return SOIREE[k][i];
+  return liste[i];
 };
+// Les cartes ajoutées depuis l'appli (plus) sortent une fois sur deux
+const pioche = (k, plus = []) => plus.length && Math.random() < .5 ? tirer(k + '+', plus) : tirer(k, SOIREE[k]);

@@ -10,50 +10,73 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>!</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..800&display=swap">
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-:root{--bg:#fff;--ink:#0b0b0b;--soft:#efefef;--dim:#5f5f5f;--line:#dcdcdc;--red:#a01f36}
-.night{--bg:#0b0b0b;--ink:#fff;--soft:#262626;--dim:#b4b4b4;--line:#3a3a3a;--red:#ff9aaa}
-html{background:#0b0b0b}
-body{margin:0;height:var(--h,100dvh);display:flex;flex-direction:column;overflow:hidden;font:17px/1.4 -apple-system,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-header,main,nav{width:100%;max-width:680px;margin:0 auto}
-header{flex:none;background:#0b0b0b;color:#fff;max-width:none;padding:calc(12px + env(safe-area-inset-top)) max(16px,calc(50vw - 324px)) 14px;border-bottom:1px solid var(--line)}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.top svg{height:34px;fill:#fff;display:block}.top a{color:#fff;padding:10px 0;text-decoration:none;font-weight:600}
-.mode{display:flex;background:#333;border-radius:18px;padding:5px}.mode button{flex:1;min-height:58px;border-radius:14px;background:none;color:#fff;font-size:21px}.mode [aria-pressed=true]{background:#fff;color:#0b0b0b}
-#state{margin:10px 0 0;font-size:15px;color:#d0d0d0}
-main{flex:1;overflow-y:auto;padding:18px 16px;overscroll-behavior:contain}
-button{border:0;border-radius:14px;min-height:46px;padding:10px 16px;background:var(--soft);color:var(--ink);font-family:inherit;font-size:16px;font-weight:600;line-height:1.3;cursor:pointer;text-align:left}button:disabled{opacity:.45}
-.go{background:var(--ink);color:var(--bg)}.del{background:none;color:var(--red)}
-:focus-visible{outline:3px solid currentColor;outline-offset:2px}
-h1,h2{margin:0;line-height:1.15;letter-spacing:-.02em}h1{font-size:30px}h2{font-size:22px}
-.b{max-width:86%;width:fit-content;padding:11px 15px;border-radius:20px;background:var(--soft);margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}.b.me{margin-left:auto;background:var(--ink);color:var(--bg)}
-.done{margin:0 0 16px;padding:0 4px}.done p{margin:0 0 8px;font-weight:600}.row{display:flex;flex-wrap:wrap;gap:8px}
-.ideas{display:grid;gap:8px;margin-top:20px}.wait i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:currentColor;animation:p 1s infinite}.wait i:nth-child(2){animation-delay:.15s}.wait i:nth-child(3){animation-delay:.3s}@keyframes p{50%{opacity:.2}}
-form.say{flex:none;width:100%;max-width:680px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;padding:10px 16px}
-textarea,input{width:100%;border:1.5px solid #8a8a8a;border-radius:16px;padding:12px 14px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:17px;line-height:1.35}textarea{resize:none;height:50px;max-height:140px;display:block}::placeholder{color:var(--dim);opacity:1}
-.say button{flex:none;min-height:50px}label{display:block;font-weight:600;margin:0 0 14px}label input{margin-top:5px}
-.th{display:block;width:100%;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:14px 0;font-weight:400}.th span{display:flex;gap:10px;justify-content:space-between}.th b,.th em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.th em{display:block;font-style:normal;color:var(--dim)}.th.new b::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--ink);margin-right:8px}.th.new em{color:var(--ink);font-weight:600}
-small{font-size:14px;color:var(--dim);flex:none;font-weight:400}.foot{margin-top:28px}.foot p{margin:4px 0}details{margin:22px 0}summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
-nav{flex:none;display:flex;gap:8px;max-width:none;padding:6px max(16px,calc(50vw - 324px)) calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}nav button{flex:1;text-align:center;background:none}nav [aria-current]{background:var(--soft)}.kb nav{display:none}
-#err{flex:none;margin:0;padding:10px 16px;background:#a01f36;color:#fff;font-weight:600;text-align:center}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+:root{--bg:#0b0b0b;--s1:#1b1b1b;--s2:#2b2b2b;--ink:#fff;--dim:#ababab;--red:#ff9a9a;--go:#1a7f37;--p:16px;color-scheme:dark}
+html{background:var(--bg)}
+body{margin:0;height:var(--h,100dvh);display:flex;flex-direction:column;overflow:hidden;font:400 17px/1.4 "Host Grotesk",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left}button:disabled{opacity:.45;cursor:default}a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.03em;font-weight:700}h1{font-size:34px}h2{font-size:21px;letter-spacing:-.02em}p{margin:0}
+svg{fill:currentColor;display:block}
+header{flex:none;display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top)) var(--p) 10px}
+header>svg{height:38px;margin:0 6px 0 4px}.seul header{justify-content:center;padding-top:calc(10vh + env(safe-area-inset-top))}.seul header>svg{height:96px}
+.seg{display:flex;background:var(--s1);border-radius:99px;padding:4px}.seg button{flex:1;min-height:44px;padding:0 16px;border-radius:99px;font-weight:700;text-align:center;color:var(--dim);transition:background .2s,color .2s}.seg [aria-pressed=true]{background:#fff;color:#0b0b0b}
+.mode{flex:1}.rond{flex:none;width:52px;height:52px;border-radius:50%;background:var(--s1);display:grid;place-items:center}.rond svg{width:22px;height:22px}.rond[aria-pressed=true]{background:#fff;color:#0b0b0b}
+#err{flex:none;margin:0 var(--p) 8px;padding:12px 16px;border-radius:16px;background:#a01f36;font-weight:600}
+/* aperçu du site */
+#site{flex:1;min-height:0;display:flex;flex-direction:column}
+.ligne{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 var(--p) 8px;font-size:15px;min-height:44px}.ligne p{display:flex;align-items:center;gap:8px;font-weight:600}.ligne p::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#45c465}.ligne .faux::before{background:#f3b72e}.ligne button{min-height:44px;color:var(--dim);font-weight:600;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.cadre{flex:1;min-height:0;margin:0 var(--p);border-radius:26px;overflow:hidden;background:var(--s1);position:relative}.cadre iframe{position:absolute;left:0;top:0;border:0;width:390px;transform-origin:0 0;background:#fff}.cadre.faux{outline:3px solid #f3b72e;outline-offset:-3px}
+/* réponse de l'assistant */
+.carte{flex:none;margin:10px var(--p) 0;background:var(--s1);border-radius:24px;padding:16px;max-height:44%;overflow-y:auto;overscroll-behavior:contain}.carte .tete{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}.carte .x{flex:none;width:44px;height:44px;margin:-10px -10px -10px 0;display:grid;place-items:center;color:var(--dim)}.carte .x svg{width:18px;height:18px}
+.fait{display:flex;gap:9px;align-items:flex-start;font-weight:700;margin-top:10px}.fait svg{flex:none;width:20px;height:20px;margin-top:2px;color:#45c465}.non .fait{color:var(--dim)}.non .fait svg{color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.row .seg{background:var(--s2);flex:1 1 180px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 20px;border-radius:99px;background:var(--s2);font-weight:700;line-height:1.2;text-align:center;text-decoration:none}.btn.go{background:#fff;color:#0b0b0b}.btn.del{color:var(--red)}.btn.w{width:100%}
+details{margin-top:10px}summary{list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;cursor:pointer}summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;margin-right:4px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}[open]>summary::after{transform:rotate(225deg)}
+ul.li{list-style:none;margin:0;padding:0}.li li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--s2);overflow-wrap:anywhere}.li li small{display:block}.li button{flex:none;min-height:44px;color:var(--red);font-weight:600}
+.src{margin-top:12px;font-size:15px;color:var(--dim)}.src a{display:block;padding:8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wait i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:50%;background:#fff;animation:p 1s infinite}.wait i:nth-child(2){animation-delay:.15s}.wait i:nth-child(3){animation-delay:.3s;margin-right:10px}@keyframes p{50%{opacity:.2}}
+.idees{flex:none;display:flex;gap:8px;overflow-x:auto;padding:10px var(--p) 0;scrollbar-width:none}.idees::-webkit-scrollbar{display:none}.idees button{flex:none;min-height:46px;padding:0 17px;border-radius:99px;background:var(--s1);font-weight:600;font-size:16px;white-space:nowrap}
+/* écrans */
+main{flex:1;min-height:0;overflow-y:auto;padding:14px var(--p) 20px;overscroll-behavior:contain;width:100%;max-width:680px;margin:0 auto}
+body[data-vue=site] main,body:not([data-vue=site]) #site{display:none}
+.b{max-width:86%;width:fit-content;padding:11px 16px;border-radius:22px;background:var(--s1);margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}.b.me{margin-left:auto;background:#fff;color:#0b0b0b}.b+.suite{margin:0 0 18px;padding:0 4px}.suite .fait{margin-top:2px}.suite .row{margin-top:10px}.suite .btn{min-height:44px}
+.th{display:flex;align-items:center;gap:13px;width:100%;padding:13px 0;border-bottom:1px solid var(--s1)}.th>i{flex:none;width:50px;height:50px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:20px}.th div{flex:1}.th span{display:flex;gap:10px;justify-content:space-between;align-items:baseline}.th b,.th em{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.th em{font-style:normal;color:var(--dim)}.th.new>i{background:var(--go)}.th.new em{color:var(--ink);font-weight:600}
+small{font-size:14px;color:var(--dim);flex:none;font-weight:400}.vide{color:var(--dim);margin:14px 0}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 26px}.chiffres div{background:var(--s1);border-radius:22px;padding:16px}.chiffres b{display:block;font-size:32px;line-height:1.1;letter-spacing:-.03em}.chiffres small{display:block;margin-top:4px}
+.bloc{background:var(--s1);border-radius:24px;padding:16px;margin-bottom:12px}.bloc details:first-of-type{margin-top:6px}.bloc>p{color:var(--dim);margin-top:6px}
+.fin{display:grid;gap:10px;margin-top:24px;justify-items:center}
+/* écrire */
+form.say{flex:none;width:100%;max-width:680px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;padding:10px var(--p)}
+textarea,input{width:100%;border:0;border-radius:26px;padding:14px 18px;background:var(--s1);line-height:24px}textarea{resize:none;height:52px;max-height:140px;display:block}::placeholder{color:var(--dim);opacity:1;white-space:nowrap}
+.say .envoi{background:var(--go)}label{display:block;font-weight:600;margin:0 0 16px}label input{margin-top:7px}.entree{max-width:420px;margin:0 auto}.entree .btn{min-height:60px;font-size:19px}.note{color:var(--red);font-weight:600;margin:14px 0;min-height:1.4em}
+nav{flex:none;display:flex;padding:2px var(--p) calc(4px + env(safe-area-inset-bottom))}nav button{flex:1;min-height:56px;display:grid;justify-items:center;align-content:center;gap:4px;font-size:14px;font-weight:600;color:var(--dim)}nav svg{width:24px;height:24px}nav [aria-current]{color:#fff}nav span{position:relative}nav em{position:absolute;left:calc(50% + 4px);bottom:calc(100% + 12px);min-width:20px;padding:0 5px;border-radius:99px;background:var(--go);color:#fff;font-style:normal;font-size:13px;line-height:20px;text-align:center}
+.kb nav,.kb .ligne,.kb .idees{display:none}.kb .carte{display:none}
+/* ordinateur : le site à gauche, le reste à droite */
+@media(min-width:900px){body{display:grid;grid-template:auto auto minmax(0,1fr) auto auto/430px minmax(0,1fr);column-gap:10px}header{grid-area:1/1/2/3;padding-left:24px;padding-right:24px}.mode{flex:0 0 280px}#lien{margin-left:auto}#err{grid-area:2/1/3/3}body #site{display:flex!important;grid-area:3/1/6/2;padding-bottom:20px}body main{display:block!important;grid-area:3/2/4/3}form.say{grid-area:4/2/5/3}nav{grid-area:5/2/6/3;width:100%;max-width:680px;margin:0 auto}#site .carte,#fil{display:none!important}.seul{display:block}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
-<header><div class="top"><svg viewBox="0 0 30 100" role="img" aria-label="!"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg><a href="../" target="_blank" rel="noopener">Voir le site</a></div>
-<div id="bar" hidden><div class="mode" role="group" aria-label="Mode du site"><button data-mode="pro" style="text-align:center">Pro</button><button data-mode="soiree" style="text-align:center">Soirée</button></div><p id="state" role="status"></p></div></header>
+<body class="seul" data-vue="entree">
+<header><svg viewBox="0 0 30 100" role="img" aria-label="!"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg>
+<div class="seg mode" id="bar" role="group" aria-label="Mode du site" hidden><button data-mode="pro">Pro</button><button data-mode="soiree">Soirée</button></div>
+<a class="rond" id="lien" href="../" target="_blank" rel="noopener" aria-label="Ouvrir le site" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3h8v8h-3V8.100l-8.400 8.500-2.200-2.200L15.900 6H13zM3 5h7v3H6v10h10v-4h3v7H3z"/></svg></a></header>
 <p id="err" role="alert" hidden></p>
+<section id="site" aria-label="Aperçu du site" hidden><div class="ligne"><p id="state" role="status"></p><button id="oeil"></button></div><div class="cadre" id="cadre"><iframe id="vue" title="Aperçu de ton site"></iframe></div><div class="idees" id="idees"></div><div class="carte" id="carte" aria-live="polite" hidden></div></section>
 <main id="app"></main>
-<form class="say" id="say" hidden><textarea id="t" maxlength="2000" required></textarea><button class="go">Envoyer</button></form>
+<form class="say" id="say" hidden><button type="button" class="rond" id="fil" aria-label="Discussion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-8.500 6h3.200A6 6 0 1 0 8 7.500L10.500 10H3V2.500l2.900 2.900A9 9 0 0 1 12 3zm-1.300 4h2.600v4.500l3.200 1.900-1.300 2.200-4.500-2.700z"/></svg></button><textarea id="t" maxlength="2000" required></textarea><button class="rond envoi" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 8-2.200 2.200-4.200-4.200V21h-3.200V9L6.200 13.200 4 11z"/></svg></button></form>
 <nav id="nav" aria-label="Écrans" hidden></nav>
-<script src="../store.js"></script>
+<script src="../store.js?7"></script>
 <script src="../tableaux.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s), app = $('#app');
-let tab = 'assistant', open = null, archives = false, D = null, S = null, refreshing = null, busy = false;
+let tab = 'site', open = null, archives = false, D = null, S = null, refreshing = null, busy = false;
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const V = '6';
+const V = '7';
 // Session gardée en mémoire seulement, jamais sur le téléphone
 localStorage.removeItem('copo-session'); sessionStorage.removeItem('copo-session');
 let talk = read('copo-assistant') || [];
@@ -74,7 +97,7 @@ async function inbox() {
 }
 const config = async () => (await db('config?select=data&id=eq.1'))[0].data;
 // Relit les réglages juste avant d'écrire, pour ne rien écraser
-async function edit(change) { const data = change(await config()), r = await db('config?id=eq.1', {method:'PATCH', body:{data}, prefer:'return=representation'}); if (!r?.length) throw new Error('refusé'); D.c = data; drawMode(); }
+async function edit(change) { const data = change(await config()), r = await db('config?id=eq.1', {method:'PATCH', body:{data}, prefer:'return=representation'}); if (!r?.length) throw new Error('refusé'); D.c = data; drawMode(); montrer(); }
 // Face ID : clé d'accès enregistrée dans l'iPhone, vérifiée par Supabase
 const canFace = !!(window.PublicKeyCredential && navigator.credentials), hasFace = () => canFace && localStorage.getItem('copo-face') === '1';
 const bin = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -103,73 +126,131 @@ async function addFace() {
   localStorage.setItem('copo-face', '1'); warn(''); draw();
 }
 function login(note = '') {
-  $('#bar').hidden = $('#say').hidden = $('#nav').hidden = true; document.body.classList.remove('night'); warn('');
-  if (hasFace() && !usePass) { app.innerHTML = `<div style="text-align:center;padding-top:14vh"><button class="go" data-act="face" style="min-height:64px;padding:14px 28px;font-size:20px">Ouvrir avec Face ID</button><p id="note" role="alert" style="color:var(--red);font-weight:600">${esc(note)}</p><button data-act="pass" style="background:none">Utiliser mon mot de passe</button><p><small>Version ${V}</small></p></div>`; return; }
-  app.innerHTML = `<form id="login"><h1 style="margin:10px 0 20px">Connexion</h1><label>Email<input id="email" name="username" type="email" required autocomplete="username"></label><label>Mot de passe<input id="pass" name="password" type="password" required autocomplete="current-password"></label><p id="note" role="alert" style="color:var(--red);font-weight:600">${esc(note)}</p><button class="go">Me connecter</button><p><small>Version ${V}</small></p></form>`;
+  for (const s of ['#bar','#lien','#site','#say','#nav']) $(s).hidden = true; document.body.className = 'seul'; document.body.dataset.vue = 'entree'; warn(''); $('#vue').removeAttribute('src'); pret = false; avant = false; coup = null; carte = false;
+  if (hasFace() && !usePass) { app.innerHTML = `<div class="entree" style="text-align:center;padding-top:6vh"><button class="btn go w" data-act="face">Ouvrir avec Face ID</button><p id="note" class="note" role="alert">${esc(note)}</p><button class="btn" style="background:none" data-act="pass">Utiliser mon mot de passe</button><p style="margin-top:20px"><small>Version ${V}</small></p></div>`; return; }
+  app.innerHTML = `<form id="login" class="entree"><label>Email<input id="email" name="username" type="email" required autocomplete="username"></label><label>Mot de passe<input id="pass" name="password" type="password" required autocomplete="current-password"></label><p id="note" class="note" role="alert">${esc(note)}</p><button class="btn go w">Me connecter</button><p style="margin-top:20px;text-align:center"><small>Version ${V}</small></p></form>`;
+}
+// Aperçu : la vraie page du site, à qui l'appli envoie les réglages à montrer
+let pret = false, avant = false, coup = null, carte = false, envoye = '';
+const enSoiree = () => Date.now() < (D.c.nightUntil || 0), dernier = () => { const i = talk.findLastIndex(m => m.done?.length && !m.undone); return talk[i]?.undo ? i : -1; };
+function montrer(quoi) {
+  if (!D || !pret) return; const m = talk[dernier()], data = avant && m ? m.undo : D.c, soir = coup ?? Date.now() < (data.nightUntil || 0), s = JSON.stringify([data, soir]);
+  if (s === envoye && !quoi) return; envoye = s; $('#vue').contentWindow.postMessage({apercu:{data, soir, montre:quoi}}, location.origin);
+}
+addEventListener('message', e => { if (e.origin === location.origin && e.source === $('#vue').contentWindow && e.data?.pret) { pret = true; envoye = ''; montrer(); } });
+const cadre = () => { const c = $('#cadre'), k = c.clientWidth / 390; if (k) { $('#vue').style.transform = `scale(${k})`; $('#vue').style.height = c.clientHeight / k + 'px'; } };
+new ResizeObserver(cadre).observe($('#cadre'));
+$('#oeil').onclick = () => { coup = (coup ?? enSoiree()) ? false : true; if (coup === enSoiree()) coup = null; drawMode(); montrer(); };
+// Ce qui a changé entre deux versions des réglages
+const NOMS = {jamais:'Je n’ai jamais', qui:'Qui de nous', prefere:'Tu préfères', defi:'Défis', niche:'Culture très pointue', quiz:'Quiz du jour'};
+const lire = (k, c) => k === 'jamais' ? `Je n’ai jamais ${c}` : k === 'qui' ? `Qui de nous ${c} ?` : k === 'prefere' ? c.join(' ou ') : Array.isArray(c) ? `${c[0]} ${c[1]}` : c;
+function ecart(a, b) {
+  a = tidy(a); b = tidy(b);
+  const j = x => JSON.stringify(x ?? null), cles = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => k !== 'nightUntil' && j(a[k]) !== j(b[k])).flatMap(k => k === 'textes' ? Object.keys(b.textes || {}).filter(x => (a.textes?.[x] || '') !== (b.textes[x] || '')).map(x => 'textes.' + x) : [k]), plus = [];
+  const neuf = (k, x = [], y = []) => { const s = new Set(x.map(j)); y.filter(c => !s.has(j(c))).forEach(c => plus.push(lire(k, c))); };
+  for (const k in b.cartes || {}) neuf(k, a.cartes?.[k], b.cartes[k]);
+  for (const g of b.jeux || []) neuf('', a.jeux?.find(x => x.id === g.id)?.cartes, g.cartes);
+  for (const q of b.quizzes || []) neuf('', a.quizzes?.find(x => x.id === q.id)?.questions.map(c => [c.q, c.a[c.ok]]), q.questions.map(c => [c.q, c.a[c.ok]]));
+  // Montre d'abord le jeu créé, puis ses cartes
+  return {cles:cles.sort((x, y) => (y === 'jeux') - (x === 'jeux')), plus:plus.slice(0, 60), soir:cles.includes('jeux') || cles.some(k => k.startsWith('textes.s') || k === 'textes.sousSoiree') || Object.keys(b.cartes || {}).some(k => k !== 'quiz' && j(a.cartes?.[k]) !== j(b.cartes[k]))};
 }
 // Mode : la soirée dure jusqu'à ce qu'on la change (date de fin en 2100)
 const SOIREE = 4102444800000;
 function drawMode() {
-  const on = Date.now() < (D.c.nightUntil || 0); $('#bar').hidden = false; document.body.classList.toggle('night', on);
+  const on = enSoiree(), faux = avant || (coup !== null && coup !== on); $('#bar').hidden = $('#lien').hidden = false;
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.mode === 'soiree') === on));
-  $('#state').textContent = on ? 'Ton site affiche les jeux.' : 'Ton site affiche les news.';
+  $('#state').textContent = avant ? 'Version d’avant' : faux ? 'Aperçu du mode ' + (coup ? 'Soirée' : 'Pro') : 'En ligne'; $('#state').className = $('#cadre').className = faux ? 'faux' : ''; $('#cadre').classList.add('cadre');
+  $('#oeil').textContent = (coup ?? on) ? 'Regarder le mode Pro' : 'Regarder le mode Soirée';
 }
 $('.mode').addEventListener('click', async e => {
   const m = e.target.closest('[data-mode]'); if (!m || !D || m.getAttribute('aria-pressed') === 'true') return;
-  const bs = document.querySelectorAll('[data-mode]'); bs.forEach(b => b.disabled = true); $('#state').textContent = 'Je change le mode…'; warn('');
+  const bs = document.querySelectorAll('[data-mode]'); bs.forEach(b => b.disabled = true); $('#state').textContent = 'Je change le mode…'; warn(''); coup = null; avant = false;
   try { await edit(c => ({...c, nightUntil:m.dataset.mode === 'soiree' ? SOIREE : 0})); } catch (x) { if (D) drawMode(); fail(x); }
   bs.forEach(b => b.disabled = false);
 });
-const IDEAS = ['Écris un nouveau mot d’accueil pour ma messagerie','Crée un quiz de 5 questions sur le cinéma','Mets la news la plus importante à la une'];
+const IDEAS = ['Ajoute 10 Je n’ai jamais','Crée un jeu Action ou vérité','Fais un quiz sur l’actu de la semaine','Écris un nouveau mot d’accueil','Mets la plus grosse news à la une'];
+const OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500a10.500 10.500 0 1 1 0 21 10.500 10.500 0 0 1 0-21zm4.700 6L10.500 13.700 7.700 11l-2 2 4.800 4.700 8.200-8.200z"/></svg>', ATTENTE = '<i></i><i></i><i></i>';
+// Détail d'une réponse : ce qui a changé, avant et après, annuler
+function detail(i, ici) {
+  const m = talk[i]; if (!m) return ''; const peut = i === dernier();
+  return (m.done?.length ? `<p class="fait">${OK}<span>${m.undone ? 'Annulé : ' : ''}${esc(m.done.join(', '))}</span></p>` : '') +
+    (m.plus?.length ? `<details><summary>Voir ce qui est ajouté (${m.plus.length})</summary><ul class="li">${m.plus.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul></details>` : '') +
+    (m.sources?.length ? `<div class="src">Trouvé sur le web :${m.sources.map(s => `<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${esc(s.titre)}</a>`).join('')}</div>` : '') +
+    (peut ? `<div class="row">${ici ? `<div class="seg" role="group" aria-label="Comparer"><button data-act="avant" aria-pressed="${avant}">Avant</button><button data-act="apres" aria-pressed="${!avant}">Après</button></div>` : '<button class="btn" data-act="voir">Voir sur le site</button>'}<button class="btn del" data-act="undo" data-id="${i}">Annuler</button></div>` : '');
+}
+function drawCarte() {
+  const c = $('#carte'), i = talk.length - 1, m = talk[i]; c.hidden = !carte || !m; $('#idees').hidden = !c.hidden; $('#fil').hidden = !(tab === 'site' || tab === 'fil') || !talk.length;
+  if (!$('#idees').children.length) $('#idees').innerHTML = IDEAS.map(x => `<button data-act="idea" data-id="${esc(x)}">${esc(x)}</button>`).join('');
+  if (c.hidden) return; c.classList.toggle('non', !!m.undone);
+  c.innerHTML = busy ? `<p class="wait" role="status">${ATTENTE}Je m’en occupe…</p>` : `<div class="tete"><p>${esc(m.content)}</p><button class="x" data-act="fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.500l7 7 7-7L21.500 5l-7 7 7 7-2.500 2.500-7-7-7 7L2.500 19l7-7-7-7z"/></svg></button></div>${detail(i, true)}`;
+}
 function assistant() {
-  if (!talk.length) return `<h1>Qu’est-ce qu’on change ?</h1><p>Écris-le normalement, je m’occupe du site.</p><div class="ideas">${IDEAS.map(i => `<button data-act="idea" data-id="${esc(i)}">${esc(i)}</button>`).join('')}</div>`;
-  return talk.map((m, i) => `<div class="b ${m.role === 'user' ? 'me' : ''}">${esc(m.content)}</div>` + (m.done?.length ? `<div class="done"><p>${m.undone ? 'Annulé' : 'Modifié'} : ${esc(m.done.join(', '))}</p>${m.undo && !m.undone && !talk.slice(i + 1).some(x => x.done?.length && !x.undone) ? '<button data-act="undo" data-id="' + i + '">Annuler</button>' : ''}</div>` : '')).join('') +
-    (busy ? '<div class="b wait" role="status" aria-label="L’assistant travaille"><i></i><i></i><i></i></div>' : `<button class="del" data-act="clear" style="padding-left:4px">Nouvelle discussion</button>`);
+  if (!talk.length) return `<h1>On change quoi ?</h1><p class="vide">Écris-le normalement. Tu vois le résultat sur ton site juste après.</p><div class="row">${IDEAS.map(x => `<button class="btn" data-act="idea" data-id="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  return talk.map((m, i) => { const d = m.role === 'user' ? '' : detail(i, matchMedia('(min-width:900px)').matches); return `<div class="b ${m.role === 'user' ? 'me' : ''}">${esc(m.content)}</div>` + (d ? `<div class="suite ${m.undone ? 'non' : ''}">${d}</div>` : ''); }).join('') +
+    (busy ? `<div class="b wait" role="status" aria-label="L’assistant travaille">${ATTENTE}</div>` : '<button class="btn" data-act="clear" style="background:none;color:var(--dim);padding:0 4px">Nouvelle discussion</button>');
 }
 function messages() {
   const t = D.threads.find(t => t.id === open);
-  if (t) return `<button data-act="close">Retour</button><h2 style="margin:18px 0 4px">${esc(t.name)}</h2><p style="margin:0 0 16px;overflow-wrap:anywhere">${esc(t.contact || 'Pas de contact laissé')}</p>${t.msgs.map(m => `<div class="b ${m.me ? 'me' : ''}">${esc(m.text)}</div>`).join('')}<div class="row" style="margin-top:20px"><button data-act="archive" data-id="${esc(t.id)}">${t.archived ? 'Remettre dans la boîte' : 'Archiver'}</button><button class="del" data-act="delthread" data-id="${esc(t.id)}">Supprimer</button></div>`;
+  if (t) return `<button class="btn" data-act="close">Retour</button><h1 style="margin:20px 0 4px;overflow-wrap:anywhere">${esc(t.name)}</h1><p class="vide" style="margin:0 0 20px;overflow-wrap:anywhere">${esc(t.contact || 'Pas de contact laissé')}</p>${t.msgs.map(m => `<div class="b ${m.me ? 'me' : ''}">${esc(m.text)}</div>`).join('')}<div class="row" style="margin-top:20px"><button class="btn" data-act="archive" data-id="${esc(t.id)}">${t.archived ? 'Remettre dans la boîte' : 'Archiver'}</button><button class="btn del" data-act="delthread" data-id="${esc(t.id)}">Supprimer</button></div>`;
   const L = D.threads.filter(t => !!t.archived === archives).sort((a, b) => new Date(b.msgs.at(-1).at) - new Date(a.msgs.at(-1).at)), n = D.threads.filter(t => t.archived).length;
-  return `<h1>${archives ? 'Archives' : 'Messages'}</h1>` + (L.map(t => `<button class="th ${t.unread ? 'new' : ''}" data-act="open" data-id="${esc(t.id)}"><span><b>${esc(t.name)}</b><small>${when(t.msgs.at(-1).at)}</small></span><em>${t.msgs.at(-1).me ? 'Toi : ' : ''}${esc(t.msgs.at(-1).text)}</em></button>`).join('') || `<p>${archives ? 'Rien dans les archives.' : 'Personne ne t’a encore écrit. Les messages laissés sur le site arrivent ici.'}</p>`) +
-    `<div class="foot">${archives || n ? `<button data-act="archives">${archives ? 'Retour aux messages' : `Archives (${n})`}</button>` : ''}${D.results.length ? `<details><summary>Scores des quiz (${D.results.length})</summary>${D.results.map(r => `<p>${esc(r.name)}, ${r.score} sur ${r.total}, ${esc(r.quiz)}</p>`).join('')}</details>` : ''}<p><small>${D.visits} visite${D.visits > 1 ? 's' : ''} du site, version ${V}</small></p><button class="del" data-act="logout" style="padding-left:0">Me déconnecter</button></div>`;
+  return `<h1 style="margin-bottom:10px">${archives ? 'Archives' : 'Messages'}</h1>` + (L.map(t => `<button class="th ${t.unread ? 'new' : ''}" data-act="open" data-id="${esc(t.id)}"><i aria-hidden="true">${esc([...t.name.trim()][0]?.toUpperCase() || '?')}</i><div><span><b>${esc(t.name)}</b><small>${when(t.msgs.at(-1).at)}</small></span><em>${t.msgs.at(-1).me ? 'Toi : ' : ''}${esc(t.msgs.at(-1).text)}</em></div></button>`).join('') || `<p class="vide">${archives ? 'Rien dans les archives.' : 'Personne ne t’a encore écrit. Les messages laissés sur le site arrivent ici.'}</p>`) +
+    (archives || n ? `<button class="btn" style="margin-top:20px" data-act="archives">${archives ? 'Retour aux messages' : `Archives (${n})`}</button>` : '');
 }
-let place = '';
+// Chiffres, jeux ajoutés et compte
+function plus() {
+  const liste = (k, nom, L, extra = '') => `<details><summary>${esc(nom)} (${L.length})</summary><ul class="li">${L.map((c, i) => `<li><span>${esc(lire(k, c))}</span><button data-act="ote" data-id="${esc(k)}|${i}" aria-label="Retirer cette carte">Retirer</button></li>`).join('')}</ul>${extra}</details>`;
+  const E = Object.entries(D.c.cartes || {}).filter(([, l]) => l.length), J = D.c.jeux || [], n = D.threads.length;
+  return `<h1>Infos</h1><div class="chiffres"><div><b>${D.visits}</b><small>visite${D.visits > 1 ? 's' : ''}</small></div><div><b>${n}</b><small>discussion${n > 1 ? 's' : ''}</small></div><div><b>${D.results.length}</b><small>score${D.results.length > 1 ? 's' : ''}</small></div></div>
+    <div class="bloc"><h2>Mes jeux</h2>${E.length || J.length ? E.map(([k, l]) => liste(k, NOMS[k] || k, l)).join('') + J.map(g => liste('jeu:' + g.id, g.titre, g.cartes, `<button class="btn del" style="margin-top:8px" data-act="otejeu" data-id="${esc(g.id)}">Supprimer ce jeu</button>`)).join('') : '<p>Demande à l’assistant d’ajouter des cartes ou de créer un jeu. Tu pourras les trier ici.</p>'}</div>
+    <div class="bloc"><h2>Scores des quiz</h2>${D.results.length ? `<ul class="li" style="margin-top:10px">${D.results.slice(0, 30).map(r => `<li><span>${esc(r.name)}<small>${esc(r.quiz)}</small></span><b>${r.score} sur ${r.total}</b></li>`).join('')}</ul>` : '<p>Aucun score pour l’instant.</p>'}</div>
+    <div class="fin"><button class="btn del" data-act="logout">Me déconnecter</button><small>Version ${V}</small></div>`;
+}
+let place = '', ou = '';
 function draw(down) {
   if (!D) return; drawMode(); usePass = false;
   const t = tab === 'messages' && D.threads.find(t => t.id === open); if (t?.unread) patch(open, {unread:false});
-  const top = app.scrollTop, end = down || app.scrollHeight - top - app.clientHeight < 60; app.innerHTML = (canFace && !hasFace() && !open ? '<button class="go" data-act="addface" style="width:100%;margin-bottom:18px;text-align:center">Activer Face ID</button>' : '') + (tab === 'assistant' ? assistant() : messages());
+  document.body.className = document.body.classList.contains('kb') ? 'kb' : ''; document.body.dataset.vue = tab; $('#site').hidden = false; if (!$('#vue').getAttribute('src')) $('#vue').src = '../?apercu';
+  const top = app.scrollTop, end = down || app.scrollHeight - top - app.clientHeight < 60; app.innerHTML = (canFace && !hasFace() && !open ? '<button class="btn go w" data-act="addface" style="margin-bottom:18px">Activer Face ID</button>' : '') + (tab === 'messages' ? messages() : tab === 'plus' ? plus() : assistant()); drawCarte();
   const n = D.threads.filter(t => t.unread && !t.archived).length; $('#nav').hidden = false;
-  $('#nav').innerHTML = [['assistant','Assistant'],['messages','Messages' + (n ? ` (${n})` : '')]].map(([k, v]) => `<button data-tab="${k}" ${k === tab ? 'aria-current="page"' : ''}>${v}</button>`).join('');
-  const s = $('#say'), here = tab === 'assistant' ? 'a' : open || ''; s.hidden = !here; s.querySelector('button').disabled = tab === 'assistant' && busy;
-  $('#t').placeholder = tab === 'assistant' ? 'Que veux-tu changer ?' : 'Ta réponse'; $('#t').setAttribute('aria-label', tab === 'assistant' ? 'Ta demande' : 'Ta réponse');
+  $('#nav').innerHTML = [['site','Mon site','M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 6v9h14V9z'],['messages','Messages','M5 3.500h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5.200L12 20.800l-1.800-3.300H5a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z'],['plus','Infos','M3 12h5v9H3zM9.500 3h5v18h-5zM16 8h5v13h-5z']].map(([k, v, d]) => `<button data-tab="${k}" ${k === (tab === 'fil' ? 'site' : tab) ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span>${v}${k === 'messages' && n ? `<em aria-label="${n} non lu${n > 1 ? 's' : ''}">${n}</em>` : ''}</span></button>`).join('');
+  const s = $('#say'), ia = tab === 'site' || tab === 'fil', here = ia ? 'a' : (tab === 'messages' && open) || ''; s.hidden = !here; s.querySelector('.envoi').disabled = ia && busy; $('#fil').setAttribute('aria-pressed', tab === 'fil');
+  const lieu = tab + here;
+  $('#t').placeholder = ia ? 'On change quoi ?' : 'Ta réponse'; $('#t').setAttribute('aria-label', ia ? 'Ta demande' : 'Ta réponse');
   if (here !== place) { $('#t').value = ''; $('#t').style.height = ''; }
-  app.scrollTop = (here !== place || end) && (talk.length || tab !== 'assistant') && here ? app.scrollHeight : here !== place ? 0 : top; place = here;
+  app.scrollTop = (lieu !== ou || end) && here && (talk.length || !ia) ? app.scrollHeight : lieu !== ou ? 0 : top; place = here; ou = lieu;
 }
 const patch = (id, body) => { Object.assign(D.threads.find(t => t.id === id), body); db('threads?id=eq.' + id, {method:'PATCH', body}).catch(fail); };
 const WHY = {cle:'L’assistant n’est pas encore branché : il manque la clé de l’IA.', credit:'Le crédit de l’IA est épuisé. Recharge-le pour continuer.', occupe:'L’assistant est très demandé. Réessaie dans une minute.', refus:'Je ne peux pas faire cette demande. Essaie de la formuler autrement.', absent:'L’assistant n’est pas encore branché.'};
 async function ask(text) {
-  if (busy || !D) return; busy = true; warn(''); talk.push({role:'user', content:text}); keep(); draw(true);
+  if (busy || !D) return; busy = true; carte = true; avant = false; coup = null; montrer(); warn(''); talk.push({role:'user', content:text}); keep(); draw(true);
   let a; try {
     const r = await fetch(API + '/functions/v1/assistant', {method:'POST', headers:{apikey:KEY, Authorization:'Bearer ' + await token(), 'Content-Type':'application/json'},
       body:JSON.stringify({messages:talk.filter(m => !m.bad).slice(-12).map(m => ({role:m.role, content:m.content + (m.undone ? '\n(Nils a annulé cette modification.)' : '')})), tableaux:ART.map((t, i) => `${i} ${t[2]}, ${t[3]}`).join(' ; ')})});
     const d = await r.json().catch(() => ({}));
-    if (r.ok) { a = {role:'assistant', content:d.reponse, done:d.fait, undo:d.avant}; if (D) D.c = d.data; }
+    if (r.ok) { a = {role:'assistant', content:d.reponse, done:d.fait, undo:d.avant, sources:d.sources}; if (d.avant) { const x = ecart(d.avant, d.data); a.plus = x.plus; a.cles = x.cles; a.soir = x.soir; } if (D) D.c = d.data; }
     else a = {role:'assistant', bad:true, content:WHY[d.erreur || (r.status === 404 ? 'absent' : '')] || 'Je n’ai pas réussi. Réessaie dans un instant.'};
   } catch (e) { a = {role:'assistant', bad:true, content:'Je n’ai pas eu de réponse. Regarde ton site avant de redemander : le changement est peut-être passé.'}; }
-  busy = false; if (a.bad) talk.at(-1).bad = true; talk.push(a); keep(); draw(true);
+  busy = false; if (a.bad) talk.at(-1).bad = true; talk.push(a); keep(); if (D && a.done?.length) coup = a.soir && !enSoiree() ? true : null; draw(true); if (a.done?.length) montrer(a.cles);
 }
 const actions = {
   face: () => face(), pass: () => { usePass = true; login(); }, addface: addFace,
-  idea: t => ask(t), clear: () => { talk = []; keep(); draw(); },
+  idea: t => ask(t), clear: () => { talk = []; carte = false; avant = false; coup = null; keep(); draw(); montrer(); },
+  fermer: () => { carte = false; avant = false; coup = null; draw(); montrer(); },
+  avant: () => { avant = true; draw(); montrer(talk[dernier()]?.cles); }, apres: () => { avant = false; draw(); montrer(talk[dernier()]?.cles); },
+  voir: () => { const m = talk[dernier()]; tab = 'site'; carte = m === talk.at(-1); avant = false; coup = m?.soir && !enSoiree() ? true : null; draw(); montrer(m?.cles); },
+  ote: async x => { const [k, i] = [x.slice(0, x.lastIndexOf('|')), +x.slice(x.lastIndexOf('|') + 1)], prend = c => k.startsWith('jeu:') ? c.jeux?.find(g => g.id === k.slice(4))?.cartes : c.cartes?.[k], v = JSON.stringify(prend(D.c)?.[i]), ouvert = [...app.querySelectorAll('details')].map(d => d.open);
+    try { await edit(c => { const l = prend(c), n = l ? l.findIndex(z => JSON.stringify(z) === v) : -1; if (n >= 0) l.splice(n, 1); return c; }); draw(); [...app.querySelectorAll('details')].forEach((d, n) => d.open = ouvert[n]); } catch (e) { fail(e); } },
+  otejeu: async id => { if (!confirm('Supprimer ce jeu et ses cartes ?')) return; try { await edit(c => ({...c, jeux:(c.jeux || []).filter(g => g.id !== id)})); draw(); } catch (e) { fail(e); } },
   // Remet les réglages d'avant, sans toucher au mode si l'assistant ne l'avait pas changé
-  undo: async i => { const m = talk[i]; warn(''); try { await edit(c => ({...m.undo, nightUntil:m.done.some(x => /^Mode (pro|soirée)$/.test(x)) ? m.undo.nightUntil || 0 : c.nightUntil || 0})); m.undone = true; delete m.undo; keep(); draw(); } catch (e) { fail(e); } },
+  undo: async i => { const m = talk[i]; if (!m?.undo) return; warn(''); try { await edit(c => ({...(m.cles ? {...c, ...Object.fromEntries(m.cles.map(k => k.split('.')[0]).map(k => [k, m.undo[k]]))} : m.undo), nightUntil:m.done.some(x => /^Mode (pro|soirée)$/.test(x)) ? m.undo.nightUntil || 0 : c.nightUntil || 0})); m.undone = true; delete m.undo; avant = false; coup = null; keep(); draw(); montrer(m.cles); } catch (e) { fail(e); } },
   open: id => { open = id; draw(); }, close: () => { open = null; draw(); }, archives: () => { archives = !archives; draw(); },
   archive: id => { patch(id, {archived:!D.threads.find(t => t.id === id).archived}); open = null; draw(); },
   delthread: id => { if (!confirm('Supprimer définitivement cette conversation ?')) return; D.threads = D.threads.filter(t => t.id !== id); db('threads?id=eq.' + id, {method:'DELETE'}).catch(fail); open = null; draw(); },
   logout: () => { const t = S.access_token; setSession(null); D = null; talk = []; localStorage.removeItem('copo-assistant'); login(); api('/auth/v1/logout?scope=local', {method:'POST', token:t}).catch(() => {}); }
 };
-app.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) { b.disabled = /^(undo|addface)$/.test(b.dataset.act); actions[b.dataset.act](b.dataset.id); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) { b.disabled = /^(undo|addface|ote)$/.test(b.dataset.act); actions[b.dataset.act](b.dataset.id); } });
 $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; open = null; archives = false; draw(); } });
+$('#fil').onclick = () => { tab = tab === 'fil' ? 'site' : 'fil'; draw(true); };
 app.addEventListener('submit', async e => {
   e.preventDefault(); const b = e.target.querySelector('button'); if (b.disabled) return; b.disabled = true;
   try { setSession(await auth('password', {email:$('#email').value.trim(), password:$('#pass').value})); }
@@ -177,8 +258,8 @@ app.addEventListener('submit', async e => {
   start();
 });
 $('#say').addEventListener('submit', async e => {
-  e.preventDefault(); const t = $('#t'), b = e.target.querySelector('button'), text = t.value.trim(); if (!text || b.disabled) return;
-  if (tab === 'assistant') { t.value = ''; t.style.height = ''; return ask(text); }
+  e.preventDefault(); const t = $('#t'), b = e.target.querySelector('.envoi'), text = t.value.trim(); if (!text || b.disabled) return;
+  if (tab !== 'messages') { t.value = ''; t.style.height = ''; t.blur(); return ask(text); }
   const id = open; b.disabled = true; warn('');
   try { await db('messages', {method:'POST', body:{thread_id:id, text}}); D.threads.find(x => x.id === id)?.msgs.push({me:true, text, at:new Date().toISOString()}); if (open === id) { t.value = ''; t.style.height = ''; } draw(true); } catch (x) { fail(x); }
   b.disabled = false;
@@ -189,18 +270,18 @@ const vv = window.visualViewport, fit = () => { if (!vv || vv.scale > 1.05) retu
 vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit); fit();
 async function poll() {
   if (!D || document.hidden || busy) return; const [n, c] = await Promise.all([inbox(), config()]); if (!D || busy) return;
-  const k = d => JSON.stringify([d.threads, d.results, d.visits]), same = k(n) === k(D); Object.assign(D, n); if (!$('[data-mode]').disabled) { D.c = c; drawMode(); } if (!same) draw();
+  const k = d => JSON.stringify([d.threads, d.results, d.visits]), same = k(n) === k(D); Object.assign(D, n); if (!$('[data-mode]').disabled) { D.c = c; drawMode(); montrer(); } if (!same) draw();
 }
 async function start() {
   if (!S) return login(); app.innerHTML = '<p>Chargement…</p>';
   try { const [c, n] = await Promise.all([config(), inbox()]); D = {c, ...n}; draw(); if (Date.now() < (c.nightUntil || 0) && c.nightUntil < SOIREE) edit(x => ({...x, nightUntil:SOIREE})).catch(() => {}); }
-  catch (e) { if (e.message === 'not-owner') { setSession(null); login('Ce compte n’a pas accès à l’appli.'); } else { fail(e); if (S) app.innerHTML = '<button class="go" onclick="location.reload()">Réessayer</button>'; } }
+  catch (e) { if (e.message === 'not-owner') { setSession(null); login('Ce compte n’a pas accès à l’appli.'); } else { fail(e); if (S) app.innerHTML = '<button class="btn go" onclick="location.reload()">Réessayer</button>'; } }
 }
 // Sur l'iPhone, quitter l'appli déconnecte aussitôt. « Voir le site » laisse 5 minutes.
 const phone = () => navigator.standalone === true || /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent)) || matchMedia('(display-mode: standalone)').matches;
 let look = 0, left = 0;
-$('.top a').addEventListener('click', () => { look = Date.now(); });
-function lock() { if (!S) return; const t = S.access_token; setSession(null); D = null; open = null; tab = 'assistant'; place = ''; $('#t').value = ''; login(); if (!busy) fetch(API + '/auth/v1/logout?scope=local', {method:'POST', keepalive:true, headers:{apikey:KEY, Authorization:'Bearer ' + t}}).catch(() => {}); }
+document.addEventListener('click', e => { if (e.target.closest('a[target]')) look = Date.now(); });
+function lock() { if (!S) return; const t = S.access_token; setSession(null); D = null; open = null; tab = 'site'; place = ''; $('#t').value = ''; login(); if (!busy) fetch(API + '/auth/v1/logout?scope=local', {method:'POST', keepalive:true, headers:{apikey:KEY, Authorization:'Bearer ' + t}}).catch(() => {}); }
 const leave = () => { left = Date.now(); if (phone() && Date.now() - look > 3000) lock(); };
 addEventListener('pagehide', leave);
 document.addEventListener('visibilitychange', () => {

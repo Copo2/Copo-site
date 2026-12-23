@@ -16,7 +16,7 @@ async function api(path, {method = 'GET', body, token, prefer} = {}) {
 const rpc = (name, body = {}) => api('/rest/v1/rpc/' + name, {method:'POST', body});
 // Réglages du site : complète les anciens enregistrements
 const MAIL = 'nils.vancaeneghem@edu.em-lyon.com', LINKEDIN = 'https://www.linkedin.com/in/nils-van-caeneghem-347257198/';
-const tidy = d => ({nightUntil:0, pin:null, hidden:[], posts:[], art:'', blocs:[], off:[], css:'', ...d, textes:d.textes || {}});
+const tidy = d => ({nightUntil:0, pin:null, hidden:[], posts:[], art:'', blocs:[], off:[], css:'', cartes:{}, jeux:[], ...d, textes:d.textes || {}});
 // News : d'abord la dernière copie connue, puis (live) la fonction Supabase qui lit les flux, à 10 minutes près
 const ROOT = new URL('.', document.currentScript.src).href;
 async function getNews(live) {
