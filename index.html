@@ -43,19 +43,19 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.03em;line-height:1.05;text-wr
 /* contact */
 .talk{padding:52px var(--p) calc(120px + env(safe-area-inset-bottom));display:grid;gap:28px}.talk h2{font-size:clamp(44px,12vw,92px)}.ways{display:grid;gap:10px;margin:22px 0}.ways .btn{width:100%;min-height:62px;font-size:19px;justify-content:flex-start;overflow-wrap:anywhere;text-align:left}.ways svg{flex:none;width:24px;height:24px}
 .chat{background:var(--g);padding:18px;border-radius:26px}.b{max-width:86%;width:fit-content;border-radius:18px;padding:11px 15px;margin:0 0 9px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere}.b.v{background:var(--k);color:#fff;margin-left:auto}
-form{display:grid;gap:8px;margin-top:16px}input,textarea{width:100%;border:0;border-radius:16px;background:#fff;padding:14px 16px}textarea{min-height:92px;resize:vertical;display:block}::placeholder{color:var(--m);opacity:1}form .btn{width:100%}form p{margin:0;font-weight:600}form small,.note{font-size:14px;line-height:1.4;color:#555}
+form{display:grid;gap:8px;margin-top:16px}input,textarea{width:100%;border:0;border-radius:16px;background:#fff;padding:14px 16px}textarea{min-height:92px;resize:vertical;display:block}#c{min-height:0;resize:none}::placeholder{color:var(--m);opacity:1}form .btn{width:100%}form p{margin:0;font-weight:600}form small,.note{font-size:14px;line-height:1.4;color:#555}
 .mini{grid-column:1/-1;margin:0;font-size:12px;line-height:1.45;color:#666;max-width:60em}.night .mini{color:#a8a8a8}
 /* barre */
 .dock{color:var(--k);position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;background:#fff;border-radius:99px;padding:6px;box-shadow:0 4px 26px #0005}.dock a{padding:0 16px;min-height:48px;display:flex;align-items:center;border-radius:99px;font-weight:700;font-size:16px}.dock .on{background:var(--g)}.dock .ic{display:flex;align-items:center;border-radius:99px;width:48px;padding:0;justify-content:center;background:var(--k);color:#fff}.dock .linkedin,.ways .linkedin{background:#0a66c2;color:#fff}.dock .mail,.ways .mail{background:#c5221f;color:#fff}.dock .message,.chat .btn{background:#1a7f37;color:#fff}.ways .contact{background:#6d3fc0;color:#fff}.ways .quiz{background:#b45309;color:#fff}.dock svg{width:22px;height:22px}svg{fill:currentColor}
 body:has(form :is(input,textarea):focus) .dock{display:none}
 /* soirée */
 .night{background:var(--k);color:#fff}.soir{padding:calc(18px + env(safe-area-inset-top)) var(--p) 40px}.soir .logo{margin-bottom:26px}.soir .logo svg{fill:#fff}.soir h2{font-size:clamp(50px,15vw,130px);margin:26px 0 8px}.soir>p{margin:0 0 24px;font-size:19px}
-.games{display:grid;gap:12px}.games button{position:relative;height:210px;border-radius:26px;overflow:hidden;text-align:left;display:flex;align-items:flex-end;padding:18px}.games .ph{position:absolute;inset:0}.games button::after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,#000c)}.games b{position:relative;z-index:1;font-size:32px;line-height:1.05;letter-spacing:-.03em}
+.games{display:grid;gap:12px}.games button{position:relative;height:210px;border-radius:26px;overflow:hidden;text-align:left;display:flex;align-items:flex-end;padding:18px}.games button{background:#1f1f1f;color:#fff}.games svg{position:absolute;right:4px;top:0;height:100%;width:62%;transition:transform .4s cubic-bezier(.2,.7,.2,1)}.games button:hover svg{transform:scale(1.05) rotate(-2deg)}.games b{position:relative;z-index:1;font-size:32px;line-height:1.05;letter-spacing:-.03em}
 .night .chat,.night .talk input,.night .talk textarea{color:var(--k)}.night .ways .btn:not([class*=" "]){background:#fff;color:var(--k)}.night .note{color:#c4c4c4}
 dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;background:var(--k);color:#fff}dialog::backdrop{background:var(--k)}
 .play{min-height:100%;display:grid;align-content:center;justify-items:center;text-align:center;gap:24px;padding:80px var(--p) 40px}.play .xl{font-size:clamp(38px,11vw,84px);font-weight:700;letter-spacing:-.035em;line-height:1.05;text-wrap:balance;overflow-wrap:anywhere}.play .out{min-height:2.1em}.play .btn{background:#fff;color:var(--k)}.play .btn:disabled{opacity:.45;cursor:default}.play .btn.on{opacity:1;outline:3px solid #fff;outline-offset:4px}.play form{width:min(100%,420px);margin:0}.play input{color:var(--k)}
 .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:var(--p)}.opts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-.coin{width:min(62vw,290px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--k);font-size:44px;font-weight:700;letter-spacing:-.03em;box-shadow:inset 0 0 0 12px #c9c9c9}.coin.spin{animation:sp .22s linear infinite}@keyframes sp{50%{transform:scaleX(.06)}}
+.coin{width:min(62vw,290px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--k);font-size:44px;font-weight:700;letter-spacing:-.03em;box-shadow:inset 0 0 0 12px #c98a12}.play .coin{background:radial-gradient(circle at 35% 28%,#ffe9a3,#f3b72e 55%,#d9951a)}.play .sub{margin:0;font-size:19px;color:#c4c4c4;max-width:26em}.play .xl.md{font-size:clamp(30px,8.4vw,60px);line-height:1.12;max-width:17em}.ou{display:grid;gap:12px;width:min(100%,560px)}.play .ou .btn{min-height:84px;border-radius:24px;font-size:20px;text-wrap:balance}.ou i{font-style:normal;font-weight:700;color:#c4c4c4}.coin.spin{animation:sp .22s linear infinite}@keyframes sp{50%{transform:scaleX(.06)}}
 .cards{display:flex;gap:16px}.cards i{width:min(36vw,150px);aspect-ratio:5/7;border-radius:16px;background:#5b5b5b;border:7px solid #fff}.cards .Rouge{background:#e01b2f}.cards .Noir{background:#000}
 @media(min-width:900px){.bloc:has(img){grid-template-columns:1fr 1fr;align-items:center}.games{grid-template-columns:repeat(3,1fr)}.games button{height:300px}.logo svg{height:130px}.wall{grid-template-columns:repeat(4,1fr);gap:40px 20px}.it h3{font-size:20px}.more{width:auto}.art{grid-template-columns:1.5fr 1fr;align-items:end}.talk{grid-template-columns:1fr 1fr;gap:5vw}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -78,6 +78,7 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;
 <script src="photos.js"></script>
 <script src="tableaux.js"></script>
 <script src="quizz.js"></script>
+<script src="soiree.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -157,8 +158,23 @@ function quiz(q, i = 0, s = 0) {
     return show(el('div', 'xl', `${s} sur ${N}`), f, B('Rejouer', 'btn', () => quiz(q))); }
   const c = q.questions[i], r = el('div', 'opts'), o = el('p', '', `Question ${i + 1} sur ${N}`); o.setAttribute('aria-live', 'polite');
   c.a.forEach((a, k) => r.append(B(a, 'btn', async () => { [...r.children].forEach((b, j) => { b.disabled = true; b.classList.toggle('on', j === c.ok); }); o.textContent = k === c.ok ? 'Exact !' : `Raté, c’était ${c.a[c.ok]}.`; await wait(1300); if (r.isConnected && dlg.open) quiz(q, i + 1, s + (k === c.ok)); }))); show(o, el('div', 'xl', c.q), r); }
-function party() { const g = [['Pile ou face', coin],['Purple', purple],['Quizz', () => quiz(quizzDuJour())], ...C.quizzes.filter(q => q.id !== 'q1' && q.questions.length).map(q => [q.title, () => quiz(structuredClone(q))])], ph = P.soiree || P.ville;
-  $('#games').replaceChildren(...g.map(([t, f], i) => { const b = B(undefined, '', f), m = el('img', 'ph'); m.src = 'photos/' + ph[i % ph.length]; m.alt = ''; b.append(m, el('b', '', t)); return b; })); }
+// Quizz de soirée : 7 cartes de jeu et 3 questions très pointues toutes les 10 cartes, sans fin
+const SUITE = ['jamais','qui','niche','jamais','prefere','defi','niche','jamais','qui','niche'], NOM = {jamais:'Je n’ai jamais', qui:'Qui de nous', prefere:'Tu préfères', defi:'Défi', niche:'Culture très très G'}, AIDE = {jamais:'Tu l’as déjà fait ? Tu bois.', qui:'À trois, tout le monde pointe quelqu’un. Le plus pointé boit.', prefere:'Tout le monde vote. La minorité boit.', defi:'Tu le fais, ou tu bois 3.', niche:'Bonne réponse, tu donnes 3. Raté, tu bois 1.'};
+function soiree(n = 0) {
+  const k = SUITE[n % SUITE.length], c = pioche(k), next = B('Suivante', 'btn', () => soiree(n + 1)), t = el('p', '', NOM[k]), s = el('p', 'sub', AIDE[k]); t.style.cssText = 'margin:0;font-weight:700;font-size:20px';
+  if (k === 'prefere') { const o = el('div', 'ou'), b = x => B(x[0].toUpperCase() + x.slice(1), 'btn', e => { [...o.querySelectorAll('.btn')].forEach(z => z.classList.toggle('on', z === e.currentTarget)); }); o.append(b(c[0]), el('i', '', 'ou'), b(c[1])); return show(t, o, s, next); }
+  if (k === 'niche') { const o = el('div', 'opts'), a = c.slice(1).map((x, i) => ({x, ok:!i})).sort(() => Math.random() - .5); s.setAttribute('aria-live', 'polite');
+    a.forEach(z => o.append(B(z.x, 'btn', e => { [...o.children].forEach((b, i) => { b.disabled = true; b.classList.toggle('on', a[i].ok); }); s.textContent = z.ok ? 'Exact ! Tu donnes 3.' : `Raté, c’était « ${c[1]} ». Tu bois 1.`; }))); return show(t, el('div', 'xl md', c[0]), o, s, next); }
+  show(t, el('div', 'xl md', k === 'jamais' ? `Je n’ai jamais ${c}.` : k === 'qui' ? `Qui de nous ${c} ?` : c), s, next);
+}
+const HEART = 'M0 9C-14-2-9-13-1-8L0-7 1-8C9-13 14-2 0 9z', SPADE = 'M0-12C5-5 12-1 10 5 8 9 3 8 1.500 5L3 11H-3L-1.500 5C-3 8-8 9-10 5-12-1-5-5 0-12z';
+const cardArt = (x, r, c, p) => `<g transform="translate(${x} 104) rotate(${r})"><rect x="-41" y="-58" width="82" height="116" rx="11" fill="#fff" stroke="#0b0b0b" stroke-width="3"/><g fill="${c}"><path transform="scale(2.300)" d="${p}"/><path transform="translate(-27 -42) scale(.75)" d="${p}"/><path transform="translate(27 42) rotate(180) scale(.75)" d="${p}"/></g></g>`;
+const DESSIN = {
+  piece:'<svg viewBox="0 0 210 210" aria-hidden="true"><defs><radialGradient id="or" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#f3b72e"/><stop offset="1" stop-color="#c98a12"/></radialGradient></defs><ellipse cx="116" cy="108" rx="76" ry="78" fill="#9c6608"/><circle cx="106" cy="104" r="78" fill="url(#or)"/><circle cx="106" cy="104" r="63" fill="none" stroke="#b67a0d" stroke-width="4"/><path d="M95 62h22l-4 52H99zM96 122h20v20H96z" fill="#8a5806"/></svg>',
+  cartes:`<svg viewBox="0 0 210 210" aria-hidden="true">${cardArt(76, -13, '#0b0b0b', SPADE)}${cardArt(134, 11, '#e01b2f', HEART)}</svg>`,
+  question:'<svg viewBox="0 0 210 210" aria-hidden="true"><text x="112" y="180" text-anchor="middle" font-family="Host Grotesk,system-ui,sans-serif" font-weight="700" font-size="220" fill="#fff">?</text></svg>'};
+function party() { const g = [['Pile ou face', coin, 'piece'],['Purple', purple, 'cartes'],['Quizz', () => soiree(), 'question'], ...C.quizzes.filter(q => q.id !== 'q1' && q.questions.length).map(q => [q.title, () => quiz(structuredClone(q)), 'question'])];
+  $('#games').replaceChildren(...g.map(([t, f, d]) => { const b = B(undefined, '', f); b.innerHTML = DESSIN[d]; b.append(el('b', '', t)); return b; })); }
 function contact(d) {
   const mail = d.buttons.find(b => /^mailto:/i.test(b.url || ''))?.url.slice(7) || '';
   const link = d.buttons.find(b => /linkedin\.com/i.test(b.url || ''))?.url || '';
@@ -171,13 +187,13 @@ function contact(d) {
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; const t = b.dataset.do;
   if (t === 'message') { $('#chat').scrollIntoView({block:'center'}); setTimeout(() => $('#t').focus({preventScroll:true}), 450); }
   if (t === 'contact') contact(C);
-  if (t === 'quiz') quiz(b.dataset.q === 'q1' ? quizzDuJour() : structuredClone(C.quizzes.find(q => q.id === b.dataset.q))); });
+  if (t === 'quiz') b.dataset.q === 'q1' && night ? soiree() : quiz(b.dataset.q === 'q1' ? quizzDuJour() : structuredClone(C.quizzes.find(q => q.id === b.dataset.q))); });
 const secs = ['fil','tableau']; addEventListener('scroll', () => { if (night) return; const k = secs.filter(s => !$('#' + s).hidden && $('#' + s).getBoundingClientRect().top < innerHeight * .45).pop(), out = $('#contact').getBoundingClientRect().top < innerHeight * .45; document.querySelectorAll('.dock a:not(.ic)').forEach(l => l.classList.toggle('on', !out && l.hash === '#' + k)); }, {passive:true});
 // Messagerie interne
 const box = $('#chat'), id = () => localStorage.getItem('copo-thread'); let T = [];
 function chat() {
   const v = $('#t')?.value || '', on = document.activeElement?.id === 't';
-  box.innerHTML = `<div class="b" id="hello">${esc(C.page.intro)}</div>` + T.map(m => `<div class="b${m.me ? '' : ' v'}">${esc(m.text)}</div>`).join('') + `<form>${T.length ? '' : '<input id="n" maxlength="60" autocomplete="name" placeholder="Ton nom" aria-label="Ton nom"><input id="c" maxlength="120" placeholder="Email ou téléphone, si tu veux" aria-label="Email ou téléphone, facultatif">'}<textarea id="t" required maxlength="2000" placeholder="Ton message" aria-label="Ton message"></textarea><p id="e" role="alert"></p><button class="btn">Envoyer</button>${T.length ? '<small>La réponse s’affichera ici, sur cet appareil.</small>' : ''}</form>`;
+  box.innerHTML = `<div class="b" id="hello">${esc(C.page.intro)}</div>` + T.map(m => `<div class="b${m.me ? '' : ' v'}">${esc(m.text)}</div>`).join('') + `<form>${T.length ? '' : '<input id="n" maxlength="60" autocomplete="name" placeholder="Ton nom" aria-label="Ton nom"><textarea id="c" rows="2" maxlength="120" placeholder="Un moyen de collaborer par voix écrite et digitale" aria-label="Un moyen de collaborer par voix écrite et digitale : email ou téléphone, facultatif"></textarea>'}<textarea id="t" required maxlength="2000" placeholder="Ton message" aria-label="Ton message"></textarea><p id="e" role="alert"></p><button class="btn">Envoyer</button>${T.length ? '<small>La réponse s’affichera ici, sur cet appareil.</small>' : ''}</form>`;
   $('#t').value = v; if (on) $('#t').focus();
 }
 async function sync() { if (!id() || document.hidden) return; const k = id(), m = await rpc('read_thread', {p_thread:k}); if (k !== id() || JSON.stringify(m) === JSON.stringify(T)) return; if (!m.length) localStorage.removeItem('copo-thread'); T = m; chat(); }
