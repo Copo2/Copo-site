@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Les grandes news du jour, l’actu tech, art, culture et sport, un tableau et une recette par jour, et de quoi écrire à Nils Van Caeneghem.">
 <title>! par un jeune cadre dynamique en quête de succès</title>
-<link rel="icon" href="appli/icon.png"><link rel="apple-touch-icon" href="appli/icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="!"><meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="appli/icon.png"><link rel="apple-touch-icon" href="appli/journal.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="!"><meta name="theme-color" content="#0b0b0b">
+<script>
+// Deux applis à télécharger, le journal et la soirée : chacune a son nom, son icône et son adresse
+function habille(soir) { const q = s => document.querySelector(s), f = soir ? 'soiree.webmanifest' : 'manifest.webmanifest'; if (q('link[rel=manifest]').getAttribute('href') === f) return false; q('link[rel=manifest]').remove(); const l = document.createElement('link'); l.rel = 'manifest'; l.href = f; document.head.append(l); q('link[rel=apple-touch-icon]').href = soir ? 'appli/soiree.png' : 'appli/journal.png'; q('meta[name=apple-mobile-web-app-title]').content = soir ? '! Soirée' : '!'; return true; }
+if (new URLSearchParams(location.search).has('soiree')) habille(true);
+</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..800&display=swap">
 <style>
@@ -68,8 +73,10 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;
 dialog.clair,dialog.clair::backdrop{background:#fff;color:var(--k)}.clair .play{align-content:start;justify-items:stretch;text-align:left;width:min(100%,680px);margin:0 auto;gap:22px}.clair .x{background:var(--g)}.clair h2{font-size:clamp(34px,9vw,56px)}.clair h3{font-size:20px;margin-bottom:10px}.clair p{margin:0}
 .puces{display:flex;flex-wrap:wrap;gap:8px}.play .puces .btn{background:var(--g);color:var(--k);min-height:50px;padding:8px 18px}.play .puces [aria-pressed=true]{background:var(--k);color:#fff}
 .notif{background:var(--g);border-radius:26px;padding:20px;display:grid;gap:12px;justify-items:start}.play .notif .btn{background:#1a7f37;color:#fff}.play .notif .btn.non{background:#fff;color:var(--k)}.notif [role=alert]:empty{display:none}.play .fini{background:var(--k);color:#fff}
-[data-installe]{background:#1a7f37;color:#fff}.invite .opts{justify-content:flex-start}
-.etapes{list-style:none;margin:0;padding:0;display:grid;gap:18px;font-size:20px;font-weight:600;line-height:1.25}.etapes li{display:flex;align-items:center;gap:16px}.etapes svg{flex:none;width:34px;height:34px;fill:none;stroke:#0a66c2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.deja{color:var(--m);border-top:1px solid var(--g);padding-top:18px}
+.btn[data-installe],.poser .btn{background:#1a7f37;color:#fff}.invite .opts{justify-content:flex-start}
+.etapes{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:e}.etapes li{counter-increment:e;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:14px;background:var(--g);border-radius:20px;padding:12px 14px;font-size:19px;font-weight:700;line-height:1.2;min-height:76px}.etapes li::before{content:counter(e);width:34px;height:34px;border-radius:50%;background:var(--k);color:#fff;display:grid;place-items:center;font-size:17px}.etapes small{display:block;font-weight:500;font-size:15px;color:var(--m);margin-top:2px}.etapes i{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#fff;font-style:normal;color:#0a66c2}.etapes svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.play .appli{display:flex;align-items:center;gap:16px;text-align:left}.appli img,.poser img{width:72px;height:72px;border-radius:17px;box-shadow:0 0 0 1px #0002;flex:none}.play .appli h2{font-size:clamp(28px,8vw,40px)}.play .deja{margin:0;font-size:16px;color:var(--m)}
+.poser{display:flex;flex-wrap:wrap;align-items:center;gap:16px;background:var(--g);color:var(--k);border-radius:26px;padding:18px;margin-top:34px}.poser p{margin:0;flex:1 1 170px;line-height:1.35}.poser b{display:block;font-size:22px;letter-spacing:-.02em;line-height:1.15;margin-bottom:4px}.poser .btn{flex:1 0 auto}.night .poser{background:#1f1f1f;color:#fff;margin-top:12px}@media(min-width:900px){.poser .btn{flex:none}}
 /* bingo */
 .play .btn.or{background:#f3b72e}.play .btn.vide{background:#2b2b2b;color:#fff}.play .btn.vide[aria-pressed=true]{background:#fff;color:var(--k)}
 .bingo{display:grid;gap:18px;justify-items:center;width:min(100%,520px)}.bingo>div{width:100%}.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.case{aspect-ratio:1;border-radius:18px;background:#262626;padding:8px;font-size:clamp(13px,3.7vw,18px);font-weight:600;line-height:1.15;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;display:grid;place-items:center}.case.fait{background:#fff;color:var(--k)}.case.or{background:#f3b72e;color:var(--k)}.fete{animation:fete .5s 2}@keyframes fete{50%{transform:scale(1.05) rotate(1deg)}}
@@ -83,12 +90,12 @@ dialog.clair,dialog.clair::backdrop{background:#fff;color:var(--k)}.clair .play{
 <body>
 <div id="pro"><header class="hero" id="une"><div class="top"><h1 class="logo" aria-label="!"><svg viewBox="0 0 30 100" aria-hidden="true"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg></h1><span class="live"><i></i><span id="up">Chargement</span></span></div><div class="slides" id="lead" tabindex="0" aria-label="À la une"></div><div class="dots" id="dots"></div></header>
 <main>
-<section class="feed" id="fil"><div class="invite" id="invite"><p><b>Un journal à ton goût</b>Choisis tes sujets, et reçois une notif quand il y a du neuf.</p><div class="opts"><button class="btn w" data-sujets>Choisir mes sujets</button><button class="btn go" data-installe hidden>Télécharger l’appli</button></div></div><div class="tabs" id="tabs"></div><div class="wall" id="list"></div><button class="btn more" id="more" hidden>Voir plus de news</button></section>
+<section class="feed" id="fil"><div class="invite" id="invite"><p><b>Un journal à ton goût</b>Choisis tes sujets, et reçois une notif quand il y a du neuf.</p><div class="opts"><button class="btn w" data-sujets>Choisir mes sujets</button><button class="btn go" data-installe hidden>Télécharger l’appli</button></div></div><div class="tabs" id="tabs"></div><div class="wall" id="list"></div><button class="btn more" id="more" hidden>Voir plus de news</button><div class="poser" data-installe hidden><img src="appli/journal.png" alt=""><p><b>L’appli du journal</b>Gratuite. Elle s’ouvre toujours sur les news.</p><button class="btn go">Télécharger</button></div></section>
 <section class="art" id="tableau"><img id="im" loading="lazy" alt=""><div><p id="tt">Le tableau du jour</p><h2 id="ti"></h2><p id="dd"></p><a class="btn" id="met" target="_blank" rel="noopener">Voir le tableau au Met</a></div></section>
 <section class="recette" id="recette"><img id="ri" loading="lazy" alt=""><div><p>La recette du jour</p><h2 id="rn"></h2><p id="rt"></p><details><summary class="btn">Voir la recette</summary><div class="rec"><div><h3>Ingrédients</h3><ul id="rl"></ul></div><div><h3>Préparation</h3><ol id="re"></ol></div></div></details></div></section>
 <div id="blocs"></div>
 </main></div>
-<main id="soir" class="soir" hidden><h1 class="logo" aria-label="!"><svg viewBox="0 0 30 100" aria-hidden="true"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg></h1><h2 id="st" hidden></h2><p id="ss" hidden></p><div class="games" id="games"></div></main>
+<main id="soir" class="soir" hidden><h1 class="logo" aria-label="!"><svg viewBox="0 0 30 100" aria-hidden="true"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg></h1><h2 id="st" hidden></h2><p id="ss" hidden></p><div class="games" id="games"></div><div class="poser" data-installe hidden><img src="appli/soiree.png" alt=""><p><b>L’appli de la soirée</b>Gratuite. Elle reste toujours en soirée.</p><button class="btn go">Télécharger</button></div></main>
 <section class="talk" id="contact"><div><h2 id="ct" hidden></h2><div class="ways" id="ways"></div></div><div class="chat" id="chat"></div><p class="mini">Ton nom, ton contact, tes messages et tes scores ne sont lus que par <span id="qui">un jeune cadre dynamique en quête de succès</span>, pour te répondre et suivre les jeux. Ils sont hébergés en Europe et supprimés sur simple demande. Pour les notifs, seuls tes sujets et l’adresse technique de ton navigateur sont gardés, jusqu’à ce que tu les coupes.</p></section>
 <nav class="dock" id="dock" aria-label="Rubriques et contact"></nav>
 <button class="fresh" id="fresh" hidden></button>
@@ -109,8 +116,9 @@ const ICON = {linkedin:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.
 let C = tidy({page:{name:'Nils Van Caeneghem', intro:'Une idée, une question, un désaccord ? Écris-moi, je réponds ici.'}, buttons:[{type:'link', label:'LinkedIn', url:LINKEDIN, on:true},{type:'link', label:'Email', url:'mailto:' + MAIL, on:true},{type:'message', label:'M’écrire', on:true}], quizzes:[]}), sig = '', night = null;
 // Aperçu dans l'appli : elle envoie les réglages à montrer, et rien ne part pour de vrai
 const APERCU = new URLSearchParams(location.search).has('apercu') && parent !== window; let force = null, recu = false;
-// Ouvert depuis l'icône de l'écran d'accueil : toujours le journal
-const INSTALLE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; if (!APERCU && INSTALLE && !new URLSearchParams(location.search).has('bingo')) force = false;
+// Ouvert depuis l'icône : l'appli garde la version téléchargée, journal ou soirée, quel que soit le mode du site
+const INSTALLE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, ICI = new URLSearchParams(location.search);
+if (!APERCU && INSTALLE) { let v = ICI.has('soiree') ? 'soiree' : ICI.has('journal') ? 'journal' : ''; try { if (v) sessionStorage.setItem('copo-version', v); else v = sessionStorage.getItem('copo-version'); } catch {} force = v === 'soiree' || (ICI.has('bingo') ? null : false); }
 const kind = b => b.type === 'message' ? 'message' : /linkedin\.com/i.test(b.url || '') ? 'linkedin' : /^mailto:/i.test(b.url || '') ? 'mail' : b.type === 'link' ? '' : b.type;
 const live = () => C.buttons.filter(b => b.on && (b.type !== 'link' || safeUrl(b.url || '')) && (b.type !== 'quiz' || C.quizzes.some(q => q.id === b.quizId && q.questions.length)) && (b.type !== 'message' || !C.off.includes('messagerie')));
 const tag = (b, cls, inside, more = '') => b.type === 'link' ? `<a class="${cls}" href="${esc(safeUrl(b.url))}" ${/^http/i.test(b.url) ? 'target="_blank" rel="noopener noreferrer"' : ''} ${more}>${inside}</a>` : `<button class="${cls}" data-do="${esc(b.type)}" data-q="${esc(b.quizId || '')}" ${more}>${inside}</button>`;
@@ -132,7 +140,7 @@ function settings() {
 // « tonton » en soirée, « jeune cadre dynamique » en mode Pro
 const CADRE = 'un jeune cadre dynamique en quête de succès', ton = s => night ? s : s.replace(/\bdu tonton\b/gi, 'd’' + CADRE).replace(/\bau tonton\b/gi, 'à ' + CADRE).replace(/\b(le |un )?tonton\b/gi, CADRE);
 function mode() { const n = force ?? Date.now() < C.nightUntil; if (n === night) return false; night = n; document.body.classList.toggle('night', n); $('#pro').hidden = n; $('#soir').hidden = !n; scrollTo(0, 0); return true; }
-async function config() { if (recu) return; let c; try { c = tidy((await api('/rest/v1/config?select=data&id=eq.1'))[0].data); } catch {} const s = c ? JSON.stringify(c) : sig, diff = s !== sig; if (recu) return; if (diff) { C = c; sig = s; } if (mode() || diff) { settings(); draw(); } }
+async function config() { if (recu) return; let c; try { c = tidy((await api('/rest/v1/config?select=data&id=eq.1'))[0].data); } catch {} const s = c ? JSON.stringify(c) : sig, diff = s !== sig; if (recu) return; if (diff) { C = c; sig = s; } if (mode() || diff) { settings(); draw(); } if (!APERCU && !INSTALLE && c && habille(night)) { pose = null; boutons(); } }
 // News
 P.serveurs ||= P.code;
 const THEMES = [['espace',/espace|fus[ée]e|spacex|nasa|satellite|\blune\b|plan[èe]te|ariane|astro/i],['drone',/drone/i],['jeux',/jeux? vid|playstation|xbox|nintendo|switch|steam|gaming|manette/i],['ia',/\bIA\b|openai|chatgpt|claude|anthropic|gemini|mistral|kimi|robot|intelligence artificielle/i],['cyber',/cyber|pirat|hack|faille|fuite|surveillance|vid[ée]oprotection|mot de passe/i],['serveurs',/data ?cent|serveur|cloud|r[ée]seau|fibre|\bbox\b|internet/i],['auto',/tesla|voiture|auto(?!r)|v[ée]hicule|borne|conduite|\bFSD\b/i],['climat',/climat|ni[ñn]o|m[ée]t[ée]o|oc[ée]an|temp[êe]te|chaleur/i],['mobile',/iphone|android|smartphone|samsung|apple|application|whatsapp|instagram|tiktok|r[ée]seaux sociaux/i],['cinema',/film|cin[ée]ma|s[ée]rie|netflix|spielberg|rocky|acteur|actrice|r[ée]alisat|streaming/i],['musique',/musique|concert|album|chant(?!ier)|rap\b|festival|op[ée]ra/i],['scene',/th[ée][âa]tre|danse|sc[èe]ne|com[ée]di/i],['livre',/\blivre|\bromans?\b|saga|[ée]crivain|litt[ée]r|bd\b|manga|po[èe]/i],['pierre',/arch[ée]olog|\bantiqu|mosa[ïi]que|gr[èe]ce|\bromain|[ée]gypt|ch[âa]teau|cath[ée]drale|patrimoine/i],['photo',/photo/i],['expo',/expo|mus[ée]e|peint|artiste|tableau|sculpt|galerie|\bart\b/i],['ville',/paris|ville|architect/i],['argent',/google|microsoft|amazon|meta\b|milliard|rachat|bourse|europe|amende|entreprise/i]];
@@ -207,16 +215,29 @@ const poste = async b => { const r = await fetch(NEWS, {method:'POST', headers:{
 const abonne = async () => { try { return await (await navigator.serviceWorker.getRegistration('./'))?.pushManager.getSubscription() || null; } catch { return null; } };
 const inscrit = s => { const j = s.toJSON(); return poste({action:'abonner', endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, sujets:mes}); };
 // Télécharger l'appli : le navigateur l'installe directement (Android, Chrome, Edge). Apple ne le permet pas : deux gestes à montrer.
-let pose = null; const peutPoser = () => !APERCU && !INSTALLE && (!!pose || IOS), boutons = () => document.querySelectorAll('[data-installe]').forEach(b => b.hidden = !peutPoser());
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); pose = e; boutons(); }); addEventListener('appinstalled', () => { pose = null; boutons(); show(el('h2', '', 'C’est installé !'), el('p', '', 'Ouvre l’appli avec l’icône « ! ».')); dlg.className = 'clair'; });
-const DESSINS = {partage:'<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>', plus:'<path d="M4 4h16v16H4zM12 8v8M8 12h8"/>', menu:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>'};
-// Quand le navigateur ne peut pas installer tout seul : les gestes à faire, jamais un bouton muet
-function guide() {
-  const u = navigator.userAgent, L = IOS ? [['partage','Touche Partager. Il est parfois caché derrière « ••• ».'],['plus','Choisis « Sur l’écran d’accueil ».']] : /android/i.test(u) ? [['menu','Ouvre le menu du navigateur.'],['plus','Choisis « Installer » ou « Ajouter à l’écran d’accueil ».']] : /edg\//i.test(u) ? [['menu','Ouvre le menu « ••• », puis « Plus d’outils » ou « Applications ».'],['plus','Choisis « Installer ce site en tant qu’application ».']] : [['menu','Ouvre le menu du navigateur, puis « Caster, enregistrer et partager ».'],['plus','Choisis « Installer la page en tant qu’application ».']];
-  const o = el('ol', 'etapes'); o.innerHTML = L.map(([d, x]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${DESSINS[d]}</svg><span>${x}</span></li>`).join('');
-  show(el('h2', '', 'Télécharger l’appli'), el('p', '', IOS ? 'Apple ne laisse pas un site s’installer tout seul.' : 'Ton navigateur n’a pas lancé l’installation. Tu peux la faire toi-même.'), o, el('p', 'deja', 'Tu l’as déjà ? Ouvre-la avec l’icône « ! ».')); dlg.className = 'clair'; dlg.scrollTop = 0;
+let pose = null; const NAVIGO = navigator.userAgent, ANDROID = /android/i.test(NAVIGO), peutPoser = () => !APERCU && !INSTALLE && (!!pose || IOS || ANDROID || /edg\/|chrome\//i.test(NAVIGO)), boutons = () => document.querySelectorAll('[data-installe]').forEach(b => b.hidden = !peutPoser());
+const entete = t => { const d = el('div', 'appli'), i = el('img'); i.src = night ? 'appli/soiree.png' : 'appli/journal.png'; i.alt = ''; d.append(i, el('h2', '', t)); return d; }, clair = (...n) => { show(...n); dlg.className = 'clair'; dlg.scrollTop = 0; };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pose = e; boutons(); }); addEventListener('appinstalled', () => { pose = null; boutons(); clair(entete('C’est téléchargé !'), el('p', '', 'Ouvre l’appli avec cette icône, sur ton écran d’accueil ou dans tes applis.')); });
+const DESSINS = {partage:'<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>', plus:'<path d="M4 4h16v16H4zM12 8v8M8 12h8"/>', menu:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>', points:'<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="4"/>', ok:'<path d="M5 13l5 5L19 7"/>'};
+// Les boutons à toucher, dans l'ordre, dessinés comme sur l'écran : [dessin, texte, précision]
+function gestes() {
+  const fin = [['plus','Sur l’écran d’accueil','Descends un peu dans la liste'],['ok','Ajouter','En haut à droite']];
+  if (IOS && /crios|fxios|edgios/i.test(NAVIGO)) return [['partage','Partager','Dans la barre d’adresse ou le menu'], ...fin];
+  if (IOS) return [...(+(NAVIGO.match(/version\/(\d+)/i) || [])[1] >= 26 && !/ipad|macintosh/i.test(NAVIGO) ? [['menu','Les trois points','En bas à droite de Safari']] : []), ['partage','Partager'], ...fin];
+  if (ANDROID) return [['points','Les trois points','En haut à droite'],['plus','Installer ou Ajouter à l’écran d’accueil']];
+  return /edg\//i.test(NAVIGO) ? [['menu','Les trois points','En haut à droite'],['plus','Applications','Parfois dans « Plus d’outils »'],['ok','Installer ce site']] : [['points','Les trois points','En haut à droite'],['partage','Caster, enregistrer et partager'],['ok','Installer la page']];
+}
+async function guide() {
+  let la = false; try { la = (await navigator.getInstalledRelatedApps?.())?.some(a => a.url?.endsWith(night ? '/soiree.webmanifest' : '/manifest.webmanifest')); } catch {}
+  if (la) return clair(entete('Tu l’as déjà !'), el('p', '', 'Ouvre-la avec cette icône, sur ton écran d’accueil ou dans tes applis.'));
+  // Navigateur caché dans une autre appli : l'ajout n'y existe pas
+  if (IOS && /instagram|fban|fbav|snapchat|linkedinapp|tiktok|musical_ly/i.test(NAVIGO)) return clair(entete('Ouvre d’abord Safari'), el('p', '', 'Tu es dans le navigateur d’une autre appli. Ouvre cette page dans Safari, puis touche Télécharger.'));
+  const G = gestes(), o = el('ol', 'etapes'); o.innerHTML = G.map(([d, x, p]) => `<li><span>${x}${p ? `<small>${p}</small>` : ''}</span><i><svg viewBox="0 0 24 24" aria-hidden="true">${DESSINS[d]}</svg></i></li>`).join('');
+  clair(entete(night ? 'L’appli de la soirée' : 'L’appli du journal'), el('p', '', `Touche ces ${G.length} boutons, dans l’ordre :`), o, el('p', 'deja', night ? 'Tu l’as déjà ? Ouvre l’icône « ! » jaune.' : 'Tu l’as déjà ? Ouvre l’icône « ! » blanche.'));
 }
 async function installe() {
+  // iPhone : on recharge à l'adresse de la soirée, pour que Safari ajoute bien cette version
+  if (IOS && night && !ICI.has('soiree')) return location.assign('?soiree&poser');
   if (!pose) return guide(); const p = pose, t0 = performance.now(); pose = null; let c = null;
   // Certains navigateurs annulent sans rien afficher : personne ne répond en moins d'une demi-seconde
   try { c = await p.prompt() || await p.userChoice; } catch {} if (!c || c.outcome !== 'accepted' && performance.now() - t0 < 500) guide(); boutons();
@@ -347,7 +368,7 @@ if (APERCU) {
   document.addEventListener('click', e => { const a = e.target.closest('a'); if (a && !a.getAttribute('href')?.startsWith('#')) e.preventDefault(); }, true);
   parent.postMessage({pret:true}, location.origin);
 }
-boutons(); chat(); settings(); sync().catch(() => {}); config().then(() => { const b = new URLSearchParams(location.search).get('bingo'); if (/^[0-9a-f-]{36}$/i.test(b || '')) partie(b); return load(); }).then(() => load(true, true));
+boutons(); chat(); settings(); sync().catch(() => {}); config().then(() => { const b = new URLSearchParams(location.search).get('bingo'); if (/^[0-9a-f-]{36}$/i.test(b || '')) partie(b); if (ICI.has('poser') && !INSTALLE && night) { history.replaceState(null, '', '?soiree'); guide(); } return load(); }).then(() => load(true, true));
 setInterval(() => sync().catch(() => {}), 10000); setInterval(() => document.hidden || config(), 15000); setInterval(() => document.hidden || load(true), 120000); setInterval(stamp, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { config(); load(true); } });
 if (!APERCU && location.hostname.endsWith('github.io') && !sessionStorage.getItem('copo-seen')) { sessionStorage.setItem('copo-seen', 1); rpc('count_visit').catch(() => {}); }
