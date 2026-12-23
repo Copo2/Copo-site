@@ -53,14 +53,15 @@ nav{flex:none;display:flex;gap:8px;max-width:none;padding:6px max(16px,calc(50vw
 const $ = s => document.querySelector(s), app = $('#app');
 let tab = 'assistant', open = null, archives = false, D = null, S = null, refreshing = null, busy = false;
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-// Session gardée seulement tant que l'appli est ouverte : la fermer déconnecte
-localStorage.removeItem('copo-session'); try { S = JSON.parse(sessionStorage.getItem('copo-session')); } catch {}
+const V = '3';
+// Session gardée en mémoire seulement, jamais sur le téléphone
+localStorage.removeItem('copo-session'); sessionStorage.removeItem('copo-session');
 let talk = read('copo-assistant') || [];
-const setSession = s => { S = s && {access_token:s.access_token, refresh_token:s.refresh_token, expires_at:s.expires_at}; S ? sessionStorage.setItem('copo-session', JSON.stringify(S)) : sessionStorage.removeItem('copo-session'); };
+const setSession = s => { S = s && {access_token:s.access_token, refresh_token:s.refresh_token, expires_at:s.expires_at}; };
 const keep = () => { talk = talk.slice(-40); talk.forEach((m, i) => { if (i < talk.length - 6) delete m.undo; }); localStorage.setItem('copo-assistant', JSON.stringify(talk)); };
 const auth = (grant, body) => api('/auth/v1/token?grant_type=' + grant, {method:'POST', body});
 async function token() {
-  if (S.expires_at * 1000 - Date.now() < 60000) { refreshing ??= auth('refresh_token', {refresh_token:S.refresh_token}).then(setSession).finally(() => refreshing = null); await refreshing; }
+  if (S.expires_at * 1000 - Date.now() < 60000) { refreshing ??= auth('refresh_token', {refresh_token:S.refresh_token}).then(s => { if (S) setSession(s); }).finally(() => refreshing = null); await refreshing; }
   return S.access_token;
 }
 const db = async (path, o = {}) => api('/rest/v1/' + path, {...o, token:await token()});
@@ -166,6 +167,18 @@ async function start() {
   try { const [c, n] = await Promise.all([config(), inbox()]); D = {c, ...n}; draw(); }
   catch (e) { if (e.message === 'not-owner') { setSession(null); login('Ce compte n’a pas accès à l’appli.'); } else { fail(e); if (S) app.innerHTML = '<button class="go" onclick="location.reload()">Réessayer</button>'; } }
 }
+// Sur l'iPhone, quitter l'appli déconnecte aussitôt. « Voir le site » laisse 5 minutes.
+const phone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let look = 0, left = 0;
+$('.top a').addEventListener('click', () => { look = Date.now(); });
+function lock() { if (!S) return; const t = S.access_token; setSession(null); D = null; open = null; tab = 'assistant'; place = ''; $('#t').value = ''; login('Tu as quitté l’appli. Reconnecte-toi.'); if (!busy) fetch(API + '/auth/v1/logout?scope=local', {method:'POST', keepalive:true, headers:{apikey:KEY, Authorization:'Bearer ' + t}}).catch(() => {}); }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { left = Date.now(); if (phone() && Date.now() - look > 3000) lock(); }
+  else { if (phone() && left && Date.now() - left > 3e5) lock(); look = 0; update(); }
+});
+// Prend la dernière version publiée sans attendre le cache de l'iPhone
+async function update() { if (S) return; try { const n = (await (await fetch(location.pathname, {cache:'reload'})).text()).match(/const V = '(\d+)'/)?.[1]; if (n && n !== V && !S && !$('#pass')?.value && sessionStorage.getItem('copo-maj') !== n) { sessionStorage.setItem('copo-maj', n); location.reload(); } } catch {} }
+update();
 setInterval(() => poll().catch(() => {}), 8000); document.addEventListener('visibilitychange', () => poll().catch(() => {})); start();
 }
 </script>
