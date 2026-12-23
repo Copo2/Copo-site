@@ -5,7 +5,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.25.0';
 
 const API = 'https://wnuaudprxkdwylxpsxgw.supabase.co';
 const KEY = 'sb_publishable_fylhiTNrsYp5whj8LDD3Sg_Q9lE_kII';
-const NEWS = 'https://raw.githubusercontent.com/Copo2/Copo-site/actus/journal.json';
+const FIL = [API + '/functions/v1/news', 'https://raw.githubusercontent.com/Copo2/Copo-site/actus/journal.json'];
 const CORS = {'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'authorization, apikey, content-type', 'Access-Control-Allow-Methods':'POST, OPTIONS'};
 const THEMES = ['espace','drone','jeux','ia','cyber','serveurs','auto','climat','mobile','cinema','musique','scene','livre','pierre','photo','expo','ville','argent','code'];
 const KEYS = ['page','textes','buttons','quizzes','posts','pin','hidden','art','blocs','off','css'];
@@ -103,7 +103,8 @@ async function handle(req: Request) {
 
   const before = (await db('config?select=data&id=eq.1'))[0].data;
   let data = {textes:{}, posts:[], pin:null, hidden:[], art:'', blocs:[], off:[], css:'', nightUntil:0, ...before};
-  const news = await fetch(NEWS).then(r => r.json()).then(n => ['tech','culture'].flatMap(k => n[k].map((x: any) => ({...x, k})))).catch(() => []);
+  let news: any[] = [];
+  for (const u of FIL) try { const n = await fetch(u, {signal:AbortSignal.timeout(10000)}).then(r => r.json()); news = ['tech','culture'].flatMap(k => n[k].map((x: any) => ({...x, k}))); if (news.length) break; } catch { /* source suivante */ }
   const done: string[] = [];
   const save = async (next: any, what: string) => { const r = await db('config?id=eq.1', {method:'PATCH', body:{data:next}}); need(r.length, 'La base a refusé'); data = next; done.push(what); };
   async function run(name: string, input: any) {
