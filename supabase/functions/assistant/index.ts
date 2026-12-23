@@ -88,7 +88,7 @@ Réponds en français, en le tutoyant, en une ou deux phrases courtes, sans mise
 
 Réglages modifiables avec modifier_site. Chaque changement remplace toute la valeur de la clé : reprends l'existant et garde les id.
 - page : {name, intro}. intro est le mot d'accueil de la messagerie.
-- textes : {contact, tableau, soiree, sousSoiree}. Vide = texte d'origine (« On se parle ? », « Le tableau du jour ») ; soiree et sousSoiree vides = seul le logo « ! » s'affiche en soirée.
+- textes : {contact, tableau, soiree, sousSoiree}. Vide = texte d'origine (aucun titre pour contact, « Le tableau du jour ») ; soiree et sousSoiree vides = seul le logo « ! » s'affiche en soirée.
 - buttons : [{id, type, label, on, url, quizId}], boutons de contact. type : link (avec url), message, contact (carte de visite), quiz (avec quizId, visible en mode pro).
 - quizzes : [{id, title, questions:[{q, a:[réponses], ok:numéro de la bonne réponse à partir de 0}]}]. Le mode soirée a quatre jeux fixes : Pile ou face, Purple, Bingo (prédictions partagées par lien, remplies par les joueurs) et Quizz (cartes Je n'ai jamais, Qui de nous, Tu préfères, défis et culture générale pointue, tirées au hasard). Les quiz ajoutés ici s'y affichent en plus, sauf l'id q1, dont le bouton ouvre un quiz léger qui change chaque jour en mode pro, et le Quizz de soirée en soirée. Pour créer un quiz et son bouton, mets quizzes avant buttons avec le même id.
 - posts : [{id, title, text, link, at}], infos publiées par Nils, mélangées aux news.
