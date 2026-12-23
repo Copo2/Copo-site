@@ -8,6 +8,8 @@ const KEY = 'sb_publishable_fylhiTNrsYp5whj8LDD3Sg_Q9lE_kII';
 const FIL = [API + '/functions/v1/news', 'https://raw.githubusercontent.com/Copo2/Copo-site/actus/journal.json'];
 const CORS = {'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'authorization, apikey, content-type', 'Access-Control-Allow-Methods':'POST, OPTIONS'};
 const THEMES = ['espace','drone','jeux','ia','cyber','serveurs','auto','climat','mobile','cinema','musique','scene','livre','pierre','photo','expo','ville','argent','code'];
+// Le secret a été enregistré sous ce second nom dans Supabase
+const cleIA = () => (Deno.env.get('ANTHROPIC_API_KEY') || Deno.env.get('Anthropic API') || '').trim();
 const KEYS = ['page','textes','buttons','quizzes','posts','pin','hidden','art','blocs','off','css'];
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {status, headers:{...CORS, 'Content-Type':'application/json'}});
@@ -93,7 +95,7 @@ async function handle(req: Request) {
   // Seul le propriétaire voit cette ligne : c'est la base qui le garantit
   try { if (!/^Bearer .+/.test(auth) || !(await db('stats?select=id')).length) return json({erreur:'acces'}, 403); }
   catch (e: any) { return json({erreur:e.status === 401 ? 'session' : 'base'}, e.status === 401 ? 401 : 502); }
-  if (!Deno.env.get('ANTHROPIC_API_KEY')) return json({erreur:'cle'}, 503);
+  if (!cleIA()) return json({erreur:'cle'}, 503);
 
   let body: any; try { body = await req.json(); } catch { return json({erreur:'demande'}, 400); }
   const talk = (Array.isArray(body.messages) ? body.messages : []).slice(-12).filter((m: any) => ['user','assistant'].includes(m?.role) && typeof m.content === 'string' && m.content.trim()).map((m: any) => ({role:m.role, content:m.content.slice(0, 3000)}));
@@ -119,7 +121,7 @@ async function handle(req: Request) {
     return 'Enregistré. Réglages concernés : ' + JSON.stringify(Object.fromEntries(changes.map(c => [c.cle, next[c.cle]])));
   }
 
-  const client = new Anthropic({apiKey:Deno.env.get('ANTHROPIC_API_KEY'), timeout:100_000, maxRetries:1});
+  const client = new Anthropic({apiKey:cleIA(), timeout:100_000, maxRetries:1});
   const { nightUntil, ...shown } = data;
   const context = `Mode actuel : ${now < nightUntil ? 'soirée' : 'pro'}.\nTableaux, dans l'ordre : ${str(body.tableaux, 1500, 'tableaux') || 'inconnus'}\nRéglages actuels :\n${JSON.stringify(shown)}\nNews du moment (titre | source | lien) :\n${news.map((n: any) => `${n.title} | ${n.source} | ${n.link}`).join('\n')}`;
   const messages: Anthropic.MessageParam[] = talk;
