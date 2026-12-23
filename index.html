@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="L’actu tech, culture et sport, un tableau et une recette par jour, et de quoi écrire à Nils Van Caeneghem.">
-<title>! par le tonton</title>
+<title>! par un jeune cadre dynamique en quête de succès</title>
 <link rel="icon" href="appli/icon.png"><link rel="apple-touch-icon" href="appli/icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..800&display=swap">
@@ -74,7 +74,7 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;
 <div id="blocs"></div>
 </main></div>
 <main id="soir" class="soir" hidden><h1 class="logo" aria-label="!"><svg viewBox="0 0 30 100" aria-hidden="true"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg></h1><h2 id="st" hidden></h2><p id="ss" hidden></p><div class="games" id="games"></div></main>
-<section class="talk" id="contact"><div><h2 id="ct">On se parle ?</h2><div class="ways" id="ways"></div></div><div class="chat" id="chat"></div><p class="mini">Ton nom, ton contact, tes messages et tes scores ne sont lus que par le tonton, pour te répondre et suivre les jeux. Ils sont hébergés en Europe et supprimés sur simple demande.</p></section>
+<section class="talk" id="contact"><div><h2 id="ct">On se parle ?</h2><div class="ways" id="ways"></div></div><div class="chat" id="chat"></div><p class="mini">Ton nom, ton contact, tes messages et tes scores ne sont lus que par <span id="qui">un jeune cadre dynamique en quête de succès</span>, pour te répondre et suivre les jeux. Ils sont hébergés en Europe et supprimés sur simple demande.</p></section>
 <nav class="dock" id="dock" aria-label="Rubriques et contact"></nav>
 <button class="fresh" id="fresh" hidden></button>
 <dialog id="dlg"><button class="btn w s x" id="quit">Fermer</button><div class="play" id="play"></div></dialog>
@@ -104,11 +104,13 @@ function settings() {
   $('#dock').innerHTML = (night ? '<a href="#soir">Jeux</a>' : '<a href="#fil">News</a>' + (C.off.includes('tableau') ? '' : '<a href="#tableau">Tableau</a>') + (C.off.includes('recette') ? '' : '<a class="large" href="#recette">Recette</a>')) + ['linkedin','mail','message'].map(k => L.find(b => kind(b) === k)).filter(Boolean).map(b => tag(b, 'ic ' + kind(b), ICON[kind(b)], `aria-label="${esc(b.label)}"`)).join('');
   const n = new Date(), a = ART[C.art] || ART[Math.floor(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5) % ART.length], src = 'https://images.metmuseum.org/CRDImages/' + a[1];
   if ($('#im').src !== src) $('#im').src = src; $('#im').alt = `${a[2]}, ${a[3]}`; $('#ti').textContent = a[2]; $('#dd').textContent = `${a[3]}. ${a[4]}`; $('#met').href = 'https://www.metmuseum.org/art/collection/search/' + a[0];
-  $('#hello').textContent = C.page.intro; const X = C.textes; $('#ct').textContent = X.contact || 'On se parle ?'; $('#ct').hidden = !!night; $('#tt').textContent = X.tableau || 'Le tableau du jour'; for (const [k, t] of [['#st', X.soiree], ['#ss', X.sousSoiree]]) { $(k).textContent = t || ''; $(k).hidden = !t; }
+  $('#hello').textContent = ton(C.page.intro); $('#qui').textContent = ton('le tonton'); document.title = '! par ' + ton('le tonton'); const X = C.textes; $('#ct').textContent = X.contact || 'On se parle ?'; $('#ct').hidden = !!night; $('#tt').textContent = X.tableau || 'Le tableau du jour'; for (const [k, t] of [['#st', X.soiree], ['#ss', X.sousSoiree]]) { $(k).textContent = t || ''; $(k).hidden = !t; }
   $('#tableau').hidden = C.off.includes('tableau'); $('#recette').hidden = C.off.includes('recette'); recette(n); $('#chat').hidden = C.off.includes('messagerie');
   $('#blocs').innerHTML = C.blocs.map(b => `<section class="bloc">${P[b.photo]?.length ? `<img src="photos/${P[b.photo][0]}" alt="" loading="lazy">` : ''}<div><h2>${esc(b.titre)}</h2>${b.texte ? `<p>${esc(b.texte)}</p>` : ''}${safeUrl(b.lien || '') ? `<a class="btn" href="${esc(safeUrl(b.lien))}" target="_blank" rel="noopener noreferrer">${esc(b.bouton || 'Ouvrir')}</a>` : ''}</div></section>`).join('');
   let st = $('#perso'); if (!st) { st = el('style'); st.id = 'perso'; document.head.append(st); } if (st.textContent !== C.css) st.textContent = C.css; if (night) party();
 }
+// « tonton » en soirée, « jeune cadre dynamique » en mode Pro
+const CADRE = 'un jeune cadre dynamique en quête de succès', ton = s => night ? s : s.replace(/\bdu tonton\b/gi, 'd’' + CADRE).replace(/\bau tonton\b/gi, 'à ' + CADRE).replace(/\b(le |un )?tonton\b/gi, CADRE);
 function mode() { const n = Date.now() < C.nightUntil; if (n === night) return false; night = n; document.body.classList.toggle('night', n); $('#pro').hidden = n; $('#soir').hidden = !n; scrollTo(0, 0); return true; }
 async function config() { let c; try { c = tidy((await api('/rest/v1/config?select=data&id=eq.1'))[0].data); } catch {} const s = c ? JSON.stringify(c) : sig, diff = s !== sig; if (diff) { C = c; sig = s; } if (mode() || diff) { settings(); draw(); } }
 // News
@@ -204,7 +206,7 @@ const secs = ['fil','tableau','recette']; addEventListener('scroll', () => { if 
 const box = $('#chat'), id = () => localStorage.getItem('copo-thread'); let T = [];
 function chat() {
   const v = $('#t')?.value || '', on = document.activeElement?.id === 't';
-  box.innerHTML = `<div class="b" id="hello">${esc(C.page.intro)}</div>` + T.map(m => `<div class="b${m.me ? '' : ' v'}">${esc(m.text)}</div>`).join('') + `<form>${T.length ? '' : '<input id="n" maxlength="60" autocomplete="name" placeholder="Ton nom" aria-label="Ton nom"><textarea id="c" rows="2" maxlength="120" placeholder="Ton identifiant sur le canal de communication de ton choix" aria-label="Ton identifiant sur le canal de communication de ton choix, facultatif"></textarea>'}<textarea id="t" required maxlength="2000" placeholder="Ton message" aria-label="Ton message"></textarea><p id="e" role="alert"></p><button class="btn">Envoyer</button>${T.length ? '<small>La réponse s’affichera ici, sur cet appareil.</small>' : ''}</form>`;
+  box.innerHTML = `<div class="b" id="hello">${esc(ton(C.page.intro))}</div>` + T.map(m => `<div class="b${m.me ? '' : ' v'}">${esc(m.text)}</div>`).join('') + `<form>${T.length ? '' : '<input id="n" maxlength="60" autocomplete="name" placeholder="Ton nom" aria-label="Ton nom"><textarea id="c" rows="2" maxlength="120" placeholder="Ton identifiant sur le canal de communication de ton choix" aria-label="Ton identifiant sur le canal de communication de ton choix, facultatif"></textarea>'}<textarea id="t" required maxlength="2000" placeholder="Ton message" aria-label="Ton message"></textarea><p id="e" role="alert"></p><button class="btn">Envoyer</button>${T.length ? '<small>La réponse s’affichera ici, sur cet appareil.</small>' : ''}</form>`;
   $('#t').value = v; if (on) $('#t').focus();
 }
 async function sync() { if (!id() || document.hidden) return; const k = id(), m = await rpc('read_thread', {p_thread:k}); if (k !== id() || JSON.stringify(m) === JSON.stringify(T)) return; if (!m.length) localStorage.removeItem('copo-thread'); T = m; chat(); }
