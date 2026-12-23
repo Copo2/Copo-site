@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="L’actu tech, culture et sport, un tableau et une recette par jour, et de quoi écrire à Nils Van Caeneghem.">
 <title>! par un jeune cadre dynamique en quête de succès</title>
-<link rel="icon" href="appli/icon.png"><link rel="apple-touch-icon" href="appli/icon.png">
+<link rel="icon" href="appli/icon.png"><link rel="apple-touch-icon" href="appli/icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="!"><meta name="theme-color" content="#0b0b0b">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..800&display=swap">
 <style>
@@ -61,6 +61,12 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;
 .coin{width:min(62vw,290px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--k);font-size:44px;font-weight:700;letter-spacing:-.03em;box-shadow:inset 0 0 0 12px #c98a12}.play .coin{background:radial-gradient(circle at 35% 28%,#ffe9a3,#f3b72e 55%,#d9951a)}.play .sub{margin:0;font-size:19px;color:#c4c4c4;max-width:26em}.play .xl.md{font-size:clamp(30px,8.4vw,60px);line-height:1.12;max-width:17em}.ou{display:grid;gap:12px;width:min(100%,560px)}.play .ou .btn{min-height:84px;border-radius:24px;font-size:20px;text-wrap:balance}.ou i{font-style:normal;font-weight:700;color:#c4c4c4}.coin.spin{animation:sp .22s linear infinite}@keyframes sp{50%{transform:scaleX(.06)}}
 .cards{display:flex;gap:16px}.cards i{width:min(36vw,150px);aspect-ratio:5/7;border-radius:16px;background:#5b5b5b;border:7px solid #fff}.cards .Rouge{background:#e01b2f}.cards .Noir{background:#000}
 @media(min-width:900px){.bloc:has(img){grid-template-columns:1fr 1fr;align-items:center}.games{grid-template-columns:repeat(3,1fr)}.games button{height:300px}.logo svg{height:130px}.wall{grid-template-columns:repeat(4,1fr);gap:40px 20px}.it h3{font-size:20px}.more{width:auto}.art{grid-template-columns:1.5fr 1fr;align-items:end}.recette{grid-template-columns:1fr 1.2fr;align-items:center}.recette>img{height:100%;min-height:460px}.rec{grid-template-columns:1fr 1.5fr}.talk{grid-template-columns:1fr 1fr;gap:5vw}}
+/* sujets et notifs */
+.invite{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:var(--k);color:#fff;border-radius:26px;padding:20px;margin-bottom:22px}.invite p{margin:0;flex:1 1 240px}.invite b{display:block;font-size:24px;letter-spacing:-.02em;line-height:1.15;margin-bottom:5px}
+.tabs .reg{display:flex;align-items:center;gap:8px;background:#fff;box-shadow:inset 0 0 0 2px var(--k)}.tabs .reg svg{width:20px;height:20px;pointer-events:none}.rien{grid-column:1/-1;margin:0;font-size:19px;max-width:28em}
+dialog.clair,dialog.clair::backdrop{background:#fff;color:var(--k)}.clair .play{align-content:start;justify-items:stretch;text-align:left;width:min(100%,680px);margin:0 auto;gap:22px}.clair .x{background:var(--g)}.clair h2{font-size:clamp(34px,9vw,56px)}.clair h3{font-size:20px;margin-bottom:10px}.clair p{margin:0}
+.puces{display:flex;flex-wrap:wrap;gap:8px}.play .puces .btn{background:var(--g);color:var(--k);min-height:50px;padding:8px 18px}.play .puces [aria-pressed=true]{background:var(--k);color:#fff}
+.notif{background:var(--g);border-radius:26px;padding:20px;display:grid;gap:12px;justify-items:start}.notif ol{margin:0;padding-left:1.3em}.notif li{margin-bottom:6px}.play .notif .btn{background:#1a7f37;color:#fff}.play .notif .btn.non{background:#fff;color:var(--k)}.notif [role=alert]:empty{display:none}.play .fini{background:var(--k);color:#fff}
 /* bingo */
 .play .btn.or{background:#f3b72e}.play .btn.vide{background:#2b2b2b;color:#fff}.play .btn.vide[aria-pressed=true]{background:#fff;color:var(--k)}
 .bingo{display:grid;gap:18px;justify-items:center;width:min(100%,520px)}.bingo>div{width:100%}.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.case{aspect-ratio:1;border-radius:18px;background:#262626;padding:8px;font-size:clamp(13px,3.7vw,18px);font-weight:600;line-height:1.15;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;display:grid;place-items:center}.case.fait{background:#fff;color:var(--k)}.case.or{background:#f3b72e;color:var(--k)}.fete{animation:fete .5s 2}@keyframes fete{50%{transform:scale(1.05) rotate(1deg)}}
@@ -74,22 +80,23 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;
 <body>
 <div id="pro"><header class="hero" id="une"><div class="top"><h1 class="logo" aria-label="!"><svg viewBox="0 0 30 100" aria-hidden="true"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg></h1><span class="live"><i></i><span id="up">Chargement</span></span></div><div class="slides" id="lead" tabindex="0" aria-label="À la une"></div><div class="dots" id="dots"></div></header>
 <main>
-<section class="feed" id="fil"><div class="tabs" id="tabs"></div><div class="wall" id="list"></div><button class="btn more" id="more" hidden>Voir plus de news</button></section>
+<section class="feed" id="fil"><div class="invite" id="invite"><p><b>Un journal à ton goût</b>Choisis tes sujets, et reçois une notif quand il y a du neuf.</p><button class="btn w" data-sujets>Choisir mes sujets</button></div><div class="tabs" id="tabs"></div><div class="wall" id="list"></div><button class="btn more" id="more" hidden>Voir plus de news</button></section>
 <section class="art" id="tableau"><img id="im" loading="lazy" alt=""><div><p id="tt">Le tableau du jour</p><h2 id="ti"></h2><p id="dd"></p><a class="btn" id="met" target="_blank" rel="noopener">Voir le tableau au Met</a></div></section>
 <section class="recette" id="recette"><img id="ri" loading="lazy" alt=""><div><p>La recette du jour</p><h2 id="rn"></h2><p id="rt"></p><details><summary class="btn">Voir la recette</summary><div class="rec"><div><h3>Ingrédients</h3><ul id="rl"></ul></div><div><h3>Préparation</h3><ol id="re"></ol></div></div></details></div></section>
 <div id="blocs"></div>
 </main></div>
 <main id="soir" class="soir" hidden><h1 class="logo" aria-label="!"><svg viewBox="0 0 30 100" aria-hidden="true"><path d="M0 0h30l-5 66H5zM2 75h26v25H2z"/></svg></h1><h2 id="st" hidden></h2><p id="ss" hidden></p><div class="games" id="games"></div></main>
-<section class="talk" id="contact"><div><h2 id="ct">On se parle ?</h2><div class="ways" id="ways"></div></div><div class="chat" id="chat"></div><p class="mini">Ton nom, ton contact, tes messages et tes scores ne sont lus que par <span id="qui">un jeune cadre dynamique en quête de succès</span>, pour te répondre et suivre les jeux. Ils sont hébergés en Europe et supprimés sur simple demande.</p></section>
+<section class="talk" id="contact"><div><h2 id="ct">On se parle ?</h2><div class="ways" id="ways"></div></div><div class="chat" id="chat"></div><p class="mini">Ton nom, ton contact, tes messages et tes scores ne sont lus que par <span id="qui">un jeune cadre dynamique en quête de succès</span>, pour te répondre et suivre les jeux. Ils sont hébergés en Europe et supprimés sur simple demande. Pour les notifs, seuls tes sujets et l’adresse technique de ton navigateur sont gardés, jusqu’à ce que tu les coupes.</p></section>
 <nav class="dock" id="dock" aria-label="Rubriques et contact"></nav>
 <button class="fresh" id="fresh" hidden></button>
 <dialog id="dlg"><button class="btn w s x" id="quit">Fermer</button><div class="play" id="play"></div></dialog>
-<script src="store.js?8"></script>
+<script src="store.js?9"></script>
+<script src="sujets.js?9"></script>
 <script src="photos.js"></script>
 <script src="tableaux.js"></script>
 <script src="recettes.js"></script>
-<script src="quizz.js?8"></script>
-<script src="soiree.js?8"></script>
+<script src="quizz.js?9"></script>
+<script src="soiree.js?9"></script>
 <script>
 {
 const $ = s => document.querySelector(s), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -99,6 +106,8 @@ const ICON = {linkedin:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.
 let C = tidy({page:{name:'Nils Van Caeneghem', intro:'Une idée, une question, un désaccord ? Écris-moi, je réponds ici.'}, buttons:[{type:'link', label:'LinkedIn', url:LINKEDIN, on:true},{type:'link', label:'Email', url:'mailto:' + MAIL, on:true},{type:'message', label:'M’écrire', on:true}], quizzes:[]}), sig = '', night = null;
 // Aperçu dans l'appli : elle envoie les réglages à montrer, et rien ne part pour de vrai
 const APERCU = new URLSearchParams(location.search).has('apercu') && parent !== window; let force = null, recu = false;
+// Ouvert depuis l'icône de l'écran d'accueil : toujours le journal
+const INSTALLE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; if (!APERCU && INSTALLE && !new URLSearchParams(location.search).has('bingo')) force = false;
 const kind = b => b.type === 'message' ? 'message' : /linkedin\.com/i.test(b.url || '') ? 'linkedin' : /^mailto:/i.test(b.url || '') ? 'mail' : b.type === 'link' ? '' : b.type;
 const live = () => C.buttons.filter(b => b.on && (b.type !== 'link' || safeUrl(b.url || '')) && (b.type !== 'quiz' || C.quizzes.some(q => q.id === b.quizId && q.questions.length)) && (b.type !== 'message' || !C.off.includes('messagerie')));
 const tag = (b, cls, inside, more = '') => b.type === 'link' ? `<a class="${cls}" href="${esc(safeUrl(b.url))}" ${/^http/i.test(b.url) ? 'target="_blank" rel="noopener noreferrer"' : ''} ${more}>${inside}</a>` : `<button class="${cls}" data-do="${esc(b.type)}" data-q="${esc(b.quizId || '')}" ${more}>${inside}</button>`;
@@ -131,7 +140,10 @@ function photo(x) {
   const hit = (x.k === 'sport' ? SPORTS : THEMES).find(([k, r]) => P[k]?.length && r.test(x.k === 'sport' ? x.title + ' ' + x.link : x.title)), order = [...(hit ? [hit[0]] : []), ...(x.k === 'sport' ? ['sport'] : x.k === 'tech' ? ['code','argent','mobile'] : ['expo','ville','scene','livre'])];
   const pool = order.flatMap(k => P[k] || []), c = 'photos/' + (pool.find(p => !used.has('photos/' + p)) || pool[given.size % pool.length]); used.add(c); given.set(x.link, c); return c;
 }
-const seen = localStorage.getItem('nils-vu') || ''; let D = null, next = null, tab = 'tout', max = 11, fresh = new Set();
+const seen = localStorage.getItem('nils-vu') || ''; const CLOCHE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7v5l2 3.500H3L5 14V9a7 7 0 0 1 7-7zM9 19h6a3 3 0 0 1-6 0z"/></svg>'; let D = null, next = null, max = 11, fresh = new Set();
+// Sujets choisis par le visiteur, gardés sur son appareil
+let mes = []; try { const x = JSON.parse(localStorage.getItem('copo-sujets')); if (Array.isArray(x)) mes = SUJETS.map(s => s[0]).filter(k => x.includes(k)); } catch {}
+let tab = mes.length ? 'toi' : 'tout'; const aime = x => SUJETS.some(s => mes.includes(s[0]) && parle(x, x.k, s));
 const ago = t => { const m = Math.max(0, Math.floor((Date.now() - new Date(t)) / 6e4)); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.floor(m / 60)} h` : m < 2880 ? 'hier' : `il y a ${Math.floor(m / 1440)} jours`; };
 const feed = d => ['tech','culture','sport'].flatMap(k => (d[k] || []).map(x => ({...x, k}))).filter((x, i, a) => a.findIndex(y => y.link === x.link) === i);
 const all = d => [...C.posts.map(p => ({...p, k:'nils', source:'Nils', url:safeUrl(p.link || ''), link:'post:' + p.id})), ...feed(d)].filter(x => !C.hidden.includes(x.link) && !C.off.includes(x.k)).sort((x, y) => new Date(y.at) - new Date(x.at));
@@ -140,11 +152,12 @@ const read = (x, cls) => x.k !== 'nils' || x.url ? `<span class="btn ${cls}">Lir
 const img = (x, lazy) => `<img class="ph" src="${photo(x)}" alt=""${lazy ? ' loading="lazy"' : ''}>`;
 function draw(keep) {
   if (!D) return; const L = all(D), pin = C.pin && (L.find(x => x.link === C.pin.link) || (!C.pin.link.startsWith('post:') && C.pin));
-  const te = L.filter(x => x.k === 'tech'), cu = L.filter(x => x.k !== 'tech' && x.k !== 'sport'), sp = L.filter(x => x.k === 'sport'), top = [pin, te[0], sp[0], cu[0], te[1], cu[1], te[2]].filter((x, i, a) => x && a.findIndex(y => y && y.link === x.link) === i).slice(0, 5);
+  const te = L.filter(x => x.k === 'tech'), cu = L.filter(x => x.k !== 'tech' && x.k !== 'sport'), sp = L.filter(x => x.k === 'sport'), top = [pin, ...L.filter(aime).slice(0, 5), te[0], sp[0], cu[0], te[1], cu[1], te[2]].filter((x, i, a) => x && a.findIndex(y => y && y.link === x.link) === i).slice(0, 5);
   if (!keep) { $('#lead').innerHTML = top.map((x, i) => card(x, 'sl', `${img(x, i)}<div><p>${esc(x.source)}, ${ago(x.at)}</p><h2>${esc(x.title)}</h2>${read(x, 'w')}</div>`)).join(''); $('#dots').innerHTML = top.map((x, i) => `<button data-s="${i}" aria-label="Info ${i + 1}" aria-current="${!i}"><i></i></button>`).join(''); $('#lead').scrollLeft = 0; }
-  $('#tabs').innerHTML = [['tout','Tout'],['tech','Tech'],['culture','Culture'],['sport','Sport'],...(C.posts.length ? [['nils','Nils']] : [])].filter(([k]) => !C.off.includes(k) && (k !== 'sport' || L.some(x => x.k === k))).map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === tab}">${t}</button>`).join('');
-  const R = L.filter(x => tab === 'tout' ? !top.some(y => y.link === x.link) : x.k === tab);
-  $('#list').innerHTML = R.slice(0, max).map(x => card(x, 'it', `<span class="f">${img(x, 1)}</span><h3>${esc(x.title)}</h3>${x.text ? `<p>${esc(x.text)}</p>` : ''}<span class="meta">${fresh.has(x.link) || seen && new Date(x.at) > new Date(seen) ? '<em>Nouveau</em>' : ''}${esc(x.source)}, ${ago(x.at)}</span>${read(x, 's')}`)).join('');
+  $('#invite').hidden = mes.length > 0; if (tab === 'toi' && !mes.length) tab = 'tout';
+  $('#tabs').innerHTML = [...(mes.length ? [['toi','Pour toi']] : []),['tout','Tout'],['tech','Tech'],['culture','Culture'],['sport','Sport'],...(C.posts.length ? [['nils','Nils']] : [])].filter(([k]) => !C.off.includes(k) && (k !== 'sport' || L.some(x => x.k === k))).map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === tab}">${t}</button>`).join('') + (mes.length ? `<button class="reg" data-sujets>${CLOCHE}Mes sujets</button>` : '');
+  const R = L.filter(x => tab === 'tout' ? !top.some(y => y.link === x.link) : tab === 'toi' ? aime(x) : x.k === tab);
+  $('#list').innerHTML = R.slice(0, max).map(x => card(x, 'it', `<span class="f">${img(x, 1)}</span><h3>${esc(x.title)}</h3>${x.text ? `<p>${esc(x.text)}</p>` : ''}<span class="meta">${fresh.has(x.link) || seen && new Date(x.at) > new Date(seen) ? '<em>Nouveau</em>' : ''}${esc(x.source)}, ${ago(x.at)}</span>${read(x, 's')}`)).join('') || (tab === 'toi' ? '<p class="rien">Rien de neuf sur tes sujets pour l’instant. Le reste est dans « Tout ».</p>' : '');
   $('#more').hidden = R.length <= max; stamp();
 }
 const stamp = () => { if (D) $('#up').textContent = 'Actualisé ' + ago(D.at); };
@@ -164,7 +177,7 @@ const lead = $('#lead'); lead.addEventListener('scroll', () => { const i = Math.
 $('#dots').onclick = e => { const b = e.target.closest('button'); if (b) lead.scrollTo({left:b.dataset.s * lead.clientWidth, behavior:'smooth'}); };
 // Jeux et quiz
 const dlg = $('#dlg'), B = (t, c, f) => { const b = el('button', c, t); b.onclick = f; return b; };
-const show = (...n) => { $('#play').replaceChildren(...n); if (!dlg.open) dlg.showModal(); };
+const show = (...n) => { dlg.className = ''; $('#play').replaceChildren(...n); if (!dlg.open) dlg.showModal(); };
 $('#quit').onclick = () => dlg.close(); dlg.addEventListener('close', () => dlg.open || $('#play').replaceChildren());
 const say = t => { const o = el('div', 'xl out', t); o.setAttribute('aria-live', 'polite'); return o; };
 function coin() { const o = say('Qui boit ?'), c = B('Lance', 'coin', async () => { c.disabled = true; c.textContent = o.textContent = ''; c.classList.add('spin'); await wait(1000); c.classList.remove('spin'); const w = Math.random() < .5; c.textContent = w ? 'Pile' : 'Face'; o.textContent = w ? 'Tu bois !' : 'Je bois !'; c.disabled = false; }); show(c, o); }
@@ -179,6 +192,37 @@ function quiz(q, i = 0, s = 0) {
     return show(el('div', 'xl', `${s} sur ${N}`), f, B('Rejouer', 'btn', () => quiz(q))); }
   const c = q.questions[i], r = el('div', 'opts'), o = el('p', '', `Question ${i + 1} sur ${N}`); o.setAttribute('aria-live', 'polite');
   c.a.forEach((a, k) => r.append(B(a, 'btn', async () => { [...r.children].forEach((b, j) => { b.disabled = true; b.classList.toggle('on', j === c.ok); }); o.textContent = k === c.ok ? 'Exact !' : `Raté, c’était ${c.a[c.ok]}.`; await wait(1300); if (r.isConnected && dlg.open) quiz(q, i + 1, s + (k === c.ok)); }))); show(o, el('div', 'xl', c.q), r); }
+// Mes sujets et les notifs
+const NEWS = API + '/functions/v1/news', IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+let cle = null; const lisCle = () => cle ||= fetch(NEWS + '?cle').then(r => r.ok ? r.json() : Promise.reject()).then(d => Uint8Array.from(atob(d.cle.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))).catch(e => { cle = null; throw e; });
+const poste = async b => { const r = await fetch(NEWS, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(b)}); if (!r.ok) throw new Error('notifs ' + r.status); };
+const abonne = async () => { try { return await (await navigator.serviceWorker.getRegistration('./'))?.pushManager.getSubscription() || null; } catch { return null; } };
+const inscrit = s => { const j = s.toJSON(); return poste({action:'abonner', endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth, sujets:mes}); };
+let envoiSujets = 0;
+function sujets() {
+  const N = el('div', 'notif'), groupes = ['Tech','Culture','Sport'].filter(g => !C.off.includes(g.toLowerCase())).map(g => { const d = el('div'), p = el('div', 'puces'); d.append(el('h3', '', g), p);
+    p.append(...SUJETS.filter(s => s[2] === g).map(s => { const b = B(s[1], 'btn', () => { mes = mes.includes(s[0]) ? mes.filter(k => k !== s[0]) : [...mes, s[0]]; b.setAttribute('aria-pressed', mes.includes(s[0])); tab = mes.length ? 'toi' : 'tout'; max = 11; if (!APERCU) garde('copo-sujets', mes); draw(); clearTimeout(envoiSujets); envoiSujets = setTimeout(async () => { const a = !APERCU && await abonne(); try { if (a && mes.length) await inscrit(a); else if (a) await coupe(a); } catch {} if (N.isConnected) notifs(N); }, 700); }); b.setAttribute('aria-pressed', mes.includes(s[0])); return b; })); return d; });
+  show(el('h2', '', 'Qu’est-ce qui t’intéresse ?'), ...groupes, N, B('Voir mon journal', 'btn fini', () => { dlg.close(); $('#fil').scrollIntoView(); })); dlg.className = 'clair'; dlg.scrollTop = 0; notifs(N);
+}
+const coupe = async a => { await poste({action:'retirer', endpoint:a.endpoint}); await a.unsubscribe(); };
+async function notifs(N, erreur = '') {
+  const titre = el('h3', '', 'Recevoir les notifs'), dit = el('p', '', 'Une par jour au maximum, vers 18 h, sur un article de tes sujets.'), err = el('p', '', erreur); err.setAttribute('role', 'alert');
+  if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) {
+    if (IOS && !INSTALLE) { const o = el('ol'); o.append(...['Touche Partager dans Safari, puis « Sur l’écran d’accueil ».', 'Ouvre le journal avec l’icône « ! ».', 'Choisis tes sujets et active les notifs.'].map(t => el('li', '', t))); return N.replaceChildren(titre, el('p', '', 'Sur iPhone, il faut d’abord installer le journal :'), o); }
+    return N.replaceChildren(titre, el('p', '', IOS ? 'Il faut une version plus récente d’iOS (16.4 ou plus).' : 'Ce navigateur ne gère pas les notifs. Essaie avec Chrome, Edge, Firefox ou Safari.'));
+  }
+  if (Notification.permission === 'denied') return N.replaceChildren(titre, el('p', '', 'Tu les as bloquées pour ce site. Autorise-les dans les réglages de ton navigateur ou de ton téléphone, puis reviens ici.'));
+  const a = await abonne(); if (!N.isConnected) return; if (!a) lisCle().catch(() => {});
+  const b = a ? B('Couper les notifs', 'btn non', async () => { b.disabled = true; try { await coupe(a); notifs(N); } catch { notifs(N, 'Ça n’a pas marché. Réessaie dans un instant.'); } })
+    : B('Activer les notifs', 'btn', async () => {
+      if (APERCU) return void (err.textContent = 'C’est un aperçu : ouvre ton site pour les activer.'); if (!mes.length) return void (err.textContent = 'Choisis d’abord au moins un sujet.');
+      b.disabled = true; b.textContent = 'Activation…'; let s = null;
+      try { if (await Notification.requestPermission() !== 'granted') return notifs(N, Notification.permission === 'denied' ? '' : 'Il faut accepter la demande de ton navigateur.');
+        await navigator.serviceWorker.register('sw.js'); const reg = await navigator.serviceWorker.ready; s = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:await lisCle()}); await inscrit(s); notifs(N); }
+      catch { await s?.unsubscribe().catch(() => {}); notifs(N, 'Ça n’a pas marché. Réessaie dans un instant.'); } });
+  if (a) { titre.textContent = 'Notifs activées'; } N.replaceChildren(titre, dit, b, err);
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-sujets]')) sujets(); });
 // Quizz de soirée : 7 cartes de jeu et 3 questions très pointues toutes les 10 cartes, sans fin
 const SUITE = ['jamais','qui','niche','jamais','prefere','defi','niche','jamais','qui','niche'], NOM = {jamais:'Je n’ai jamais', qui:'Qui de nous', prefere:'Tu préfères', defi:'Défi', niche:'Culture très très G'}, AIDE = {jamais:'Tu l’as déjà fait ? Tu bois.', qui:'À trois, tout le monde pointe quelqu’un. Le plus pointé boit.', prefere:'Tout le monde vote. La minorité boit.', defi:'Tu le fais, ou tu bois 3.', niche:'Bonne réponse, tu donnes 3. Raté, tu bois 1.'};
 function soiree(n = 0) {
