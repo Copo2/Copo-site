@@ -53,7 +53,7 @@ nav{flex:none;display:flex;gap:8px;max-width:none;padding:6px max(16px,calc(50vw
 const $ = s => document.querySelector(s), app = $('#app');
 let tab = 'assistant', open = null, archives = false, D = null, S = null, refreshing = null, busy = false;
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const V = '4';
+const V = '5';
 // Session gardée en mémoire seulement, jamais sur le téléphone
 localStorage.removeItem('copo-session'); sessionStorage.removeItem('copo-session');
 let talk = read('copo-assistant') || [];
@@ -79,17 +79,17 @@ function login(note = '') {
   $('#bar').hidden = $('#say').hidden = $('#nav').hidden = true; document.body.classList.remove('night'); warn('');
   app.innerHTML = `<form id="login"><h1 style="margin:10px 0 20px">Connexion</h1><label>Email<input id="email" name="username" type="email" required autocomplete="username"></label><label>Mot de passe<input id="pass" name="password" type="password" required autocomplete="current-password"></label><p id="note" role="alert" style="color:var(--red);font-weight:600">${esc(note)}</p><button class="go">Me connecter</button><p><small>Version ${V}</small></p></form>`;
 }
-// Mode : la soirée s'arrête seule au prochain 6 h
-const six = () => { const t = new Date(); if (t.getHours() >= 6) t.setDate(t.getDate() + 1); t.setHours(6, 0, 0, 0); return t.getTime(); };
+// Mode : la soirée dure jusqu'à ce qu'on la change (date de fin en 2100)
+const SOIREE = 4102444800000;
 function drawMode() {
   const on = Date.now() < (D.c.nightUntil || 0); $('#bar').hidden = false; document.body.classList.toggle('night', on);
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.mode === 'soiree') === on));
-  $('#state').textContent = on ? 'Ton site affiche les jeux jusqu’à 6 h.' : 'Ton site affiche les news.';
+  $('#state').textContent = on ? 'Ton site affiche les jeux.' : 'Ton site affiche les news.';
 }
 $('.mode').addEventListener('click', async e => {
   const m = e.target.closest('[data-mode]'); if (!m || !D || m.getAttribute('aria-pressed') === 'true') return;
   const bs = document.querySelectorAll('[data-mode]'); bs.forEach(b => b.disabled = true); $('#state').textContent = 'Je change le mode…'; warn('');
-  try { await edit(c => ({...c, nightUntil:m.dataset.mode === 'soiree' ? six() : 0})); } catch (x) { if (D) drawMode(); fail(x); }
+  try { await edit(c => ({...c, nightUntil:m.dataset.mode === 'soiree' ? SOIREE : 0})); } catch (x) { if (D) drawMode(); fail(x); }
   bs.forEach(b => b.disabled = false);
 });
 const IDEAS = ['Écris un nouveau mot d’accueil pour ma messagerie','Crée un quiz de 5 questions sur le cinéma','Mets la news la plus importante à la une'];
@@ -123,7 +123,7 @@ async function ask(text) {
   if (busy || !D) return; busy = true; warn(''); talk.push({role:'user', content:text}); keep(); draw(true);
   let a; try {
     const r = await fetch(API + '/functions/v1/assistant', {method:'POST', headers:{apikey:KEY, Authorization:'Bearer ' + await token(), 'Content-Type':'application/json'},
-      body:JSON.stringify({messages:talk.filter(m => !m.bad).slice(-12).map(m => ({role:m.role, content:m.content + (m.undone ? '\n(Nils a annulé cette modification.)' : '')})), six:six(), tableaux:ART.map((t, i) => `${i} ${t[2]}, ${t[3]}`).join(' ; ')})});
+      body:JSON.stringify({messages:talk.filter(m => !m.bad).slice(-12).map(m => ({role:m.role, content:m.content + (m.undone ? '\n(Nils a annulé cette modification.)' : '')})), tableaux:ART.map((t, i) => `${i} ${t[2]}, ${t[3]}`).join(' ; ')})});
     const d = await r.json().catch(() => ({}));
     if (r.ok) { a = {role:'assistant', content:d.reponse, done:d.fait, undo:d.avant}; if (D) D.c = d.data; }
     else a = {role:'assistant', bad:true, content:WHY[d.erreur || (r.status === 404 ? 'absent' : '')] || 'Je n’ai pas réussi. Réessaie dans un instant.'};
@@ -164,7 +164,7 @@ async function poll() {
 }
 async function start() {
   if (!S) return login(); app.innerHTML = '<p>Chargement…</p>';
-  try { const [c, n] = await Promise.all([config(), inbox()]); D = {c, ...n}; draw(); }
+  try { const [c, n] = await Promise.all([config(), inbox()]); D = {c, ...n}; draw(); if (Date.now() < (c.nightUntil || 0) && c.nightUntil < SOIREE) edit(x => ({...x, nightUntil:SOIREE})).catch(() => {}); }
   catch (e) { if (e.message === 'not-owner') { setSession(null); login('Ce compte n’a pas accès à l’appli.'); } else { fail(e); if (S) app.innerHTML = '<button class="go" onclick="location.reload()">Réessayer</button>'; } }
 }
 // Sur l'iPhone, quitter l'appli déconnecte aussitôt. « Voir le site » laisse 5 minutes.
