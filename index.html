@@ -104,7 +104,7 @@ dialog.clair,dialog.clair::backdrop{background:#fff;color:var(--k)}.clair .play{
 <nav class="dock" id="dock" aria-label="Rubriques et contact"></nav>
 <button class="fresh" id="fresh" hidden></button>
 <dialog id="dlg"><button class="btn w s x" id="quit">Fermer</button><div class="play" id="play"></div></dialog>
-<script src="store.js?10"></script>
+<script src="store.js?11"></script>
 <script src="sujets.js?11"></script>
 <script src="photos.js?10"></script>
 <script src="tableaux.js"></script>
@@ -202,22 +202,22 @@ const dlg = $('#dlg'), B = (t, c, f) => { const b = el('button', c, t); b.onclic
 const show = (...n) => { dlg.className = ''; $('#play').replaceChildren(...n); if (!dlg.open) dlg.showModal(); };
 $('#quit').onclick = () => dlg.close(); dlg.addEventListener('close', () => dlg.open || $('#play').replaceChildren());
 const say = t => { const o = el('div', 'xl out', t); o.setAttribute('aria-live', 'polite'); return o; };
-function coin() { const o = say('Qui boit ?'), c = B('Lance', 'coin', async () => { c.disabled = true; c.textContent = o.textContent = ''; c.classList.add('spin'); await wait(1000); c.classList.remove('spin'); const w = Math.random() < .5; c.textContent = w ? 'Pile' : 'Face'; o.textContent = w ? 'Tu bois !' : 'Je bois !'; c.disabled = false; }); show(c, o); }
+function coin() { const o = say('Qui boit ?'), c = B('Lance', 'coin', async () => { c.disabled = true; c.textContent = o.textContent = ''; c.classList.add('spin'); await wait(1000); c.classList.remove('spin'); const w = Math.random() < .5; const P = {pile:'Pile', face:'Face', siPile:'Tu bois !', siFace:'Je bois !', ...C.piece}; c.textContent = w ? P.pile : P.face; o.textContent = w ? P.siPile : P.siFace; c.disabled = false; }); show(c, o); }
 // Purple : simple, double ou triple. On parie sur chaque tirage de deux cartes ; la cote globale fixe les gorgées
-const COTE = {Rouge:4, Noir:4, Purple:2}, nGorg = n => n > 12 ? 'un cul sec' : `${n} gorgée${n > 1 ? 's' : ''}`;
+const COTE = {Rouge:4, Noir:4, Purple:2}, R = () => ({echec:2, culSec:12, pyramide:[1,2,3,4,5], ...C.regles}), nGorg = n => n > R().culSec ? 'un cul sec' : `${n} gorgée${n > 1 ? 's' : ''}`;
 function purple(n = 1, paris = []) {
   paris = paris.slice(0, n); const cote = paris.reduce((c, p) => c * COTE[p], 1), pret = paris.length === n && paris.every(Boolean);
   const modes = el('div', 'opts'); [[1, 'Simple'], [2, 'Double'], [3, 'Triple']].forEach(([k, t]) => { const b = B(t, 'btn s', () => purple(k, paris)); b.classList.toggle('on', k === n); b.setAttribute('aria-pressed', k === n); modes.append(b); });
   const rangs = [...Array(n)].map((_, i) => { const r = el('div', 'pari'), o = el('div', 'opts'); r.append(el('p', '', n > 1 ? `Tirage ${i + 1}` : 'Quelle couleur ?'), o);
     ['Rouge','Noir','Purple'].forEach(t => { const b = B(t, 'btn', () => { const q = [...paris]; q[i] = t; purple(n, q); }); b.classList.toggle('on', paris[i] === t); b.setAttribute('aria-pressed', paris[i] === t); o.append(b); }); return r; });
-  const info = el('p', 'sub', pret ? `Cote ×${cote} : tu donnes ${nGorg(cote)} si tout passe, tu bois ${nGorg(2 * n)} sinon.` : 'Rouge ou noir : cote ×4. Purple (une de chaque) : cote ×2.');
+  const info = el('p', 'sub', pret ? `Cote ×${cote} : tu donnes ${nGorg(cote)} si tout passe, tu bois ${nGorg(R().echec * n)} sinon.` : 'Rouge ou noir : cote ×4. Purple (une de chaque) : cote ×2.');
   const go = B('Tirer', 'btn', () => tirage(n, paris, cote)); go.disabled = !pret; show(el('div', 'xl md', 'Purple'), modes, ...rangs, info, go); }
 async function tirage(n, paris, cote) {
   const zone = el('div', 'tirs'), o = say(''), rejouer = B('Rejouer', 'btn', () => purple(n, paris)); rejouer.hidden = true; show(zone, o, rejouer);
   for (let i = 0; i < n; i++) { const k = el('div', 'cards' + (n > 1 ? ' pt' : '')), cs = [el('i'), el('i')]; k.append(...cs); zone.append(k);
     const d = cs.map(() => Math.random() < .5 ? 'Rouge' : 'Noir'); for (const j of [0, 1]) { await wait(450); if (!zone.isConnected) return; cs[j].className = d[j]; }
     const res = d[0] === d[1] ? d[0] : 'Purple', ok = res === paris[i]; k.dataset.r = ok ? '✓' : '✗';
-    if (!ok) { o.textContent = `Raté${n > 1 ? ` au tirage ${i + 1}` : ''} : tu bois ${nGorg(2 * n)} !`; rejouer.hidden = false; return; }
+    if (!ok) { o.textContent = `Raté${n > 1 ? ` au tirage ${i + 1}` : ''} : tu bois ${nGorg(R().echec * n)} !`; rejouer.hidden = false; return; }
     await wait(350); }
   o.textContent = `Tu donnes ${nGorg(cote)} !`; rejouer.hidden = false; }
 // Pyramide : chacun mémorise 4 cartes, puis on retourne la pyramide. Tu as la valeur ? Tu donnes les gorgées de la rangée. Tu peux bluffer
@@ -235,11 +235,11 @@ function voirMains(js, mains, pyr, i) {
   if (i === js.length) return tour(js, mains, pyr, 0);
   const m = el('div', 'main'), v = B('Voir mes cartes', 'btn', () => { m.replaceChildren(...mains[i].map(carteP)); v.hidden = true; ok.hidden = false; }), ok = B(i + 1 < js.length ? `C’est retenu, à ${js[i + 1]}` : 'C’est retenu, on joue', 'btn', () => voirMains(js, mains, pyr, i + 1));
   m.append(...mains[i].map(() => carteP())); ok.hidden = true; show(el('p', 'sub', 'Passe le téléphone à'), el('div', 'xl md', js[i]), m, v, ok); }
-// Rangées du bas vers le haut : 5 cartes à 1 gorgée, puis 4 à 2, 3 à 3, 2 à 4, et le sommet à 5
+// Rangées du bas vers le haut : 5 cartes, puis 4, 3, 2 et le sommet. Par défaut 1 à 5 gorgées (réglage regles.pyramide)
 const RANG = [0,0,0,0,0,1,1,1,1,2,2,2,3,3,4];
 function tour(js, mains, pyr, n) {
   const p = el('div', 'pyra'); [4, 3, 2, 1, 0].forEach(r => { const l = el('div'); pyr.forEach((c, k) => { if (RANG[k] === r) { const e = carteP(k < n ? c : null); if (k === n - 1) e.classList.add('neuf'); l.append(e); } }); p.append(l); });
-  const c = pyr[n - 1], g = n ? RANG[n - 1] + 1 : 0, o = say(n ? `${VAL[c.v]} : ${g === 5 ? 'le sommet, ' : ''}${nGorg(g)} à donner` : 'Prêts ?');
+  const c = pyr[n - 1], g = n ? R().pyramide[RANG[n - 1]] : 0, o = say(n ? `${VAL[c.v]} : ${RANG[n - 1] === 4 ? 'le sommet, ' : ''}${nGorg(g)} à donner` : 'Prêts ?');
   const suite = n < 15 ? B(n ? 'Carte suivante' : 'Retourner la première carte', 'btn', () => tour(js, mains, pyr, n + 1)) : B('Nouvelle partie', 'btn', () => pyramide());
   const verif = el('div', 'opts'); js.forEach((j, k) => verif.append(B(j, 'btn s', () => { o.textContent = `${j} a `; const m = el('div', 'main'); m.append(...mains[k].map(carteP)); o.replaceChildren(el('span', '', `Cartes de ${j}`), m); })));
   o.classList.add('md'); show(p, o, suite, el('p', 'sub', n === 15 ? 'Fin de la pyramide. Vérifiez les cartes de qui vous voulez :' : 'Vérifier les cartes de :'), verif); }
