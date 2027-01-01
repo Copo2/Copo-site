@@ -88,6 +88,7 @@ dialog.clair,dialog.clair::backdrop{background:#fff;color:var(--k)}.clair .play{
 .apercu .sl{height:680px}.montre{animation:montre 1s 3;outline:4px solid #f3b72e;outline-offset:-4px}@keyframes montre{50%{outline-color:transparent}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 [hidden]{display:none!important}
+.tirs{display:grid;gap:14px;justify-items:center}.cards.pt i{width:min(20vw,84px);border-width:5px;border-radius:11px}.cards[data-r]::after{content:attr(data-r);align-self:center;font-size:34px;font-weight:700}.pari{display:grid;gap:8px;justify-items:center}.pari p{margin:0;color:#c4c4c4}.noms{display:grid;gap:10px;width:min(100%,360px);margin:0}.pc{display:inline-grid;place-items:center;width:min(15vw,62px);aspect-ratio:5/7;border-radius:9px;background:#fff;color:#0b0b0b;font-weight:700;font-size:clamp(15px,4.4vw,21px)}.pc.rg{color:#e01b2f}.pc.dos{background:repeating-linear-gradient(45deg,#5b5b5b 0 6px,#4a4a4a 6px 12px);border:3px solid #fff}.pc.neuf{outline:3px solid #f3b72e;outline-offset:3px}.pyra{display:grid;gap:8px;justify-items:center}.pyra div,.main{display:flex;gap:6px;justify-content:center}.main .pc{width:min(19vw,80px);font-size:24px}.out .main{margin-top:10px}
 </style>
 </head>
 <body>
@@ -202,10 +203,46 @@ const show = (...n) => { dlg.className = ''; $('#play').replaceChildren(...n); i
 $('#quit').onclick = () => dlg.close(); dlg.addEventListener('close', () => dlg.open || $('#play').replaceChildren());
 const say = t => { const o = el('div', 'xl out', t); o.setAttribute('aria-live', 'polite'); return o; };
 function coin() { const o = say('Qui boit ?'), c = B('Lance', 'coin', async () => { c.disabled = true; c.textContent = o.textContent = ''; c.classList.add('spin'); await wait(1000); c.classList.remove('spin'); const w = Math.random() < .5; c.textContent = w ? 'Pile' : 'Face'; o.textContent = w ? 'Tu bois !' : 'Je bois !'; c.disabled = false; }); show(c, o); }
-function purple() { const cs = [el('i'), el('i')], k = el('div', 'cards'), r = el('div', 'opts'), o = say('Quelle couleur ?'); k.append(...cs);
-  ['Rouge','Noir','Purple'].forEach(t => r.append(B(t, 'btn', async e => { const bs = [...r.children]; bs.forEach(b => { b.disabled = true; b.classList.toggle('on', b === e.currentTarget); }); cs.forEach(c => c.className = ''); o.textContent = '';
-    const x2 = Math.random() < .25, d = cs.map(() => Math.random() < .5 ? 'Rouge' : 'Noir'); for (const i of [0, 1]) { await wait(450); cs[i].className = d[i]; } const res = d[0] === d[1] ? d[0] : 'Purple';
-    o.textContent = res === t ? `Tu en donnes ${x2 ? 4 : 2} !` : 'Tu en bois 2 !'; bs.forEach(b => b.disabled = false); }))); show(k, o, r); }
+// Purple : simple, double ou triple. On parie sur chaque tirage de deux cartes ; la cote globale fixe les gorgées
+const COTE = {Rouge:4, Noir:4, Purple:2}, nGorg = n => n > 12 ? 'un cul sec' : `${n} gorgée${n > 1 ? 's' : ''}`;
+function purple(n = 1, paris = []) {
+  paris = paris.slice(0, n); const cote = paris.reduce((c, p) => c * COTE[p], 1), pret = paris.length === n && paris.every(Boolean);
+  const modes = el('div', 'opts'); [[1, 'Simple'], [2, 'Double'], [3, 'Triple']].forEach(([k, t]) => { const b = B(t, 'btn s', () => purple(k, paris)); b.classList.toggle('on', k === n); b.setAttribute('aria-pressed', k === n); modes.append(b); });
+  const rangs = [...Array(n)].map((_, i) => { const r = el('div', 'pari'), o = el('div', 'opts'); r.append(el('p', '', n > 1 ? `Tirage ${i + 1}` : 'Quelle couleur ?'), o);
+    ['Rouge','Noir','Purple'].forEach(t => { const b = B(t, 'btn', () => { const q = [...paris]; q[i] = t; purple(n, q); }); b.classList.toggle('on', paris[i] === t); b.setAttribute('aria-pressed', paris[i] === t); o.append(b); }); return r; });
+  const info = el('p', 'sub', pret ? `Cote ×${cote} : tu donnes ${nGorg(cote)} si tout passe, tu bois ${nGorg(2 * n)} sinon.` : 'Rouge ou noir : cote ×4. Purple (une de chaque) : cote ×2.');
+  const go = B('Tirer', 'btn', () => tirage(n, paris, cote)); go.disabled = !pret; show(el('div', 'xl md', 'Purple'), modes, ...rangs, info, go); }
+async function tirage(n, paris, cote) {
+  const zone = el('div', 'tirs'), o = say(''), rejouer = B('Rejouer', 'btn', () => purple(n, paris)); rejouer.hidden = true; show(zone, o, rejouer);
+  for (let i = 0; i < n; i++) { const k = el('div', 'cards' + (n > 1 ? ' pt' : '')), cs = [el('i'), el('i')]; k.append(...cs); zone.append(k);
+    const d = cs.map(() => Math.random() < .5 ? 'Rouge' : 'Noir'); for (const j of [0, 1]) { await wait(450); if (!zone.isConnected) return; cs[j].className = d[j]; }
+    const res = d[0] === d[1] ? d[0] : 'Purple', ok = res === paris[i]; k.dataset.r = ok ? '✓' : '✗';
+    if (!ok) { o.textContent = `Raté${n > 1 ? ` au tirage ${i + 1}` : ''} : tu bois ${nGorg(2 * n)} !`; rejouer.hidden = false; return; }
+    await wait(350); }
+  o.textContent = `Tu donnes ${nGorg(cote)} !`; rejouer.hidden = false; }
+// Pyramide : chacun mémorise 4 cartes, puis on retourne la pyramide. Tu as la valeur ? Tu donnes les gorgées de la rangée. Tu peux bluffer
+const VAL = ['A','2','3','4','5','6','7','8','9','10','V','D','R'], COUL = ['♠','♥','♦','♣'];
+const carteP = c => { const e = el('span', 'pc' + (c && (c.c === 1 || c.c === 2) ? ' rg' : ''), c ? VAL[c.v] + COUL[c.c] : ''); if (!c) e.classList.add('dos'); return e; };
+function pyramide(noms = lis('pyra-noms', ['', '', ''])) {
+  const f = el('form', 'noms'), l = el('div', 'noms'), maj = () => { l.replaceChildren(...noms.map((x, i) => { const n = el('input'); n.value = x; n.maxLength = 20; n.placeholder = `Joueur ${i + 1}`; n.setAttribute('aria-label', `Prénom du joueur ${i + 1}`); n.oninput = () => noms[i] = n.value; return n; })); plus.disabled = noms.length >= 9; moins.disabled = noms.length <= 2; };
+  const plus = B('+ joueur', 'btn s', () => { noms.push(''); maj(); }), moins = B('– joueur', 'btn s', () => { noms.pop(); maj(); }); plus.type = moins.type = 'button';
+  f.append(l, el('div', 'opts'), el('button', 'btn', 'Distribuer')); f.children[1].append(moins, plus); maj();
+  f.onsubmit = e => { e.preventDefault(); garde('pyra-noms', noms); const js = noms.map((x, i) => x.trim() || `Joueur ${i + 1}`), jeu = [...Array(52)].map((_, i) => ({v:i % 13, c:i / 13 | 0}));
+    for (let i = jeu.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [jeu[i], jeu[j]] = [jeu[j], jeu[i]]; }
+    const mains = js.map(() => jeu.splice(0, 4)); voirMains(js, mains, jeu.splice(0, 15), 0); };
+  show(el('div', 'xl md', 'Pyramide'), el('p', 'sub', 'Chacun retient ses 4 cartes. On retourne la pyramide : si tu as la valeur, tu donnes les gorgées de la rangée. Tu peux bluffer, mais si on te vérifie et que tu mentais, tu bois le double.'), f); }
+function voirMains(js, mains, pyr, i) {
+  if (i === js.length) return tour(js, mains, pyr, 0);
+  const m = el('div', 'main'), v = B('Voir mes cartes', 'btn', () => { m.replaceChildren(...mains[i].map(carteP)); v.hidden = true; ok.hidden = false; }), ok = B(i + 1 < js.length ? `C’est retenu, à ${js[i + 1]}` : 'C’est retenu, on joue', 'btn', () => voirMains(js, mains, pyr, i + 1));
+  m.append(...mains[i].map(() => carteP())); ok.hidden = true; show(el('p', 'sub', 'Passe le téléphone à'), el('div', 'xl md', js[i]), m, v, ok); }
+// Rangées du bas vers le haut : 5 cartes à 1 gorgée, puis 4 à 2, 3 à 3, 2 à 4, et le sommet à 5
+const RANG = [0,0,0,0,0,1,1,1,1,2,2,2,3,3,4];
+function tour(js, mains, pyr, n) {
+  const p = el('div', 'pyra'); [4, 3, 2, 1, 0].forEach(r => { const l = el('div'); pyr.forEach((c, k) => { if (RANG[k] === r) { const e = carteP(k < n ? c : null); if (k === n - 1) e.classList.add('neuf'); l.append(e); } }); p.append(l); });
+  const c = pyr[n - 1], g = n ? RANG[n - 1] + 1 : 0, o = say(n ? `${VAL[c.v]} : ${g === 5 ? 'le sommet, ' : ''}${nGorg(g)} à donner` : 'Prêts ?');
+  const suite = n < 15 ? B(n ? 'Carte suivante' : 'Retourner la première carte', 'btn', () => tour(js, mains, pyr, n + 1)) : B('Nouvelle partie', 'btn', () => pyramide());
+  const verif = el('div', 'opts'); js.forEach((j, k) => verif.append(B(j, 'btn s', () => { o.textContent = `${j} a `; const m = el('div', 'main'); m.append(...mains[k].map(carteP)); o.replaceChildren(el('span', '', `Cartes de ${j}`), m); })));
+  o.classList.add('md'); show(p, o, suite, el('p', 'sub', n === 15 ? 'Fin de la pyramide. Vérifiez les cartes de qui vous voulez :' : 'Vérifier les cartes de :'), verif); }
 function quiz(q, i = 0, s = 0) {
   if (!q) return; const N = q.questions.length;
   if (i === N) { const f = el('form'), n = el('input'), p = el('p'); n.required = true; n.maxLength = 60; n.placeholder = 'Ton prénom'; n.setAttribute('aria-label', 'Ton prénom'); p.setAttribute('role', 'alert'); f.append(n, p, el('button', 'btn', 'Envoyer mon score à Nils'));
@@ -313,8 +350,9 @@ const DESSIN = {
   piece:'<svg viewBox="0 0 210 210" aria-hidden="true"><defs><radialGradient id="or" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#f3b72e"/><stop offset="1" stop-color="#c98a12"/></radialGradient></defs><ellipse cx="116" cy="108" rx="76" ry="78" fill="#9c6608"/><circle cx="106" cy="104" r="78" fill="url(#or)"/><circle cx="106" cy="104" r="63" fill="none" stroke="#b67a0d" stroke-width="4"/><path d="M95 62h22l-4 52H99zM96 122h20v20H96z" fill="#8a5806"/></svg>',
   cartes:`<svg viewBox="0 0 210 210" aria-hidden="true">${cardArt(76, -13, '#0b0b0b', SPADE)}${cardArt(134, 11, '#e01b2f', HEART)}</svg>`,
   bingo:`<svg viewBox="0 0 210 210" aria-hidden="true">${[0,1,2,3,4,5,6,7,8].map(i => `<rect x="${42 + i % 3 * 46}" y="${36 + (i / 3 | 0) * 46}" width="40" height="40" rx="9" fill="${i % 4 ? '#4a4a4a' : '#f3b72e'}"/>`).join('')}</svg>`,
+  pyramide:`<svg viewBox="0 0 210 210" aria-hidden="true">${[[0,0],[-1,1],[1,1],[-2,2],[0,2],[2,2]].map(([x,y]) => `<rect x="${91 + x * 24}" y="${42 + y * 46}" width="28" height="40" rx="5" fill="${y === 0 ? '#f3b72e' : '#fff'}" stroke="#0b0b0b" stroke-width="2"/>`).join('')}</svg>`,
   question:'<svg viewBox="0 0 210 210" aria-hidden="true"><text x="112" y="180" text-anchor="middle" font-family="Host Grotesk,system-ui,sans-serif" font-weight="700" font-size="220" fill="#fff">?</text></svg>'};
-function party() { const g = [['Pile ou face', coin, 'piece'],['Purple', purple, 'cartes'],['Quizz', () => soiree(), 'question'], ['Bingo', () => bingo(), 'bingo'], ...C.jeux.filter(j => j.cartes.length).map(j => [j.titre, () => cartes(j), 'cartes']), ...C.quizzes.filter(q => q.id !== 'q1' && q.questions.length).map(q => [q.title, () => quiz(structuredClone(q)), 'question'])];
+function party() { const g = [['Pile ou face', coin, 'piece'],['Purple', () => purple(), 'cartes'],['Pyramide', () => pyramide(), 'pyramide'],['Quizz', () => soiree(), 'question'], ['Bingo', () => bingo(), 'bingo'], ...C.jeux.filter(j => j.cartes.length).map(j => [j.titre, () => cartes(j), 'cartes']), ...C.quizzes.filter(q => q.id !== 'q1' && q.questions.length).map(q => [q.title, () => quiz(structuredClone(q)), 'question'])];
   $('#games').replaceChildren(...g.map(([t, f, d]) => { const b = B(undefined, '', f); b.innerHTML = DESSIN[d]; b.append(el('b', '', t)); return b; })); }
 function contact(d) {
   const mail = d.buttons.find(b => /^mailto:/i.test(b.url || ''))?.url.slice(7) || '';
